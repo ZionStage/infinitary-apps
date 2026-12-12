@@ -141,7 +141,7 @@ import { handleVoiceModelProtocol } from "./voice/voiceProtocol";
 import { appWindows, confirmationWindow, mainWindowOpen, startWindowsOver } from "./windows";
 import { ensureWindowsGit, GIT_SETUP_WORDS, windowsGitDeps } from "./windowsGitSetup";
 import { windowsAppUserModelId } from "./windowsStartup";
-import { workContext, workKeepsOwnCopy } from "./workContext";
+import { workContext, workEntryStart, workKeepsOwnCopy } from "./workContext";
 
 /**
  * The Electron host (daemon study D1): the window, the security lockdown,
@@ -1187,6 +1187,7 @@ export async function startApp(
                 followWindows: {
                   end: host.endForInstaller,
                   keepsOwnCopy: () => workKeepsOwnCopy(work),
+                  startWork: () => workEntryStart(work),
                 },
               }
             : {}),
