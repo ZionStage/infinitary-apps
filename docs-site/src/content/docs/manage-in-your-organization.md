@@ -147,6 +147,28 @@ On Claude, a hook that Claude Code's own managed settings also hold is left to C
 Each sample carries both keys: in the Mac profile, delete the two lines of the comment around them; on Windows, enable **Run your organization's hooks**, with the hooks as JSON text on one line, and **Run only your organization's hooks**; with files, add `hooks.json` to `managed-policy.d`.
 Replace the sample's command with the path of the program you installed, since until a program is there the sample hook stops every shell command.
 
+## Allow runbooks and panels only from places you choose
+
+`allowedInstallSources` lists the only places the first mate may add a runbook or panel from.
+Each entry is one line of text:
+
+| Entry | What it allows |
+| --- | --- |
+| `folder:/Library/Company/Runbooks` | That folder and everything inside it, with every link followed. |
+| `git:github.com/your-company` | Git addresses on that host under that path, over https or ssh. |
+| `npm:@your-company` | npm packages in that scope, or one package by its exact name, from npm's own registry. |
+| `npm:@your-company https://npm.example.com/` | The same, from your own registry, whatever the person's npm settings say. |
+
+```json
+{ "allowedInstallSources": ["git:github.com/your-company", "npm:@your-company"] }
+```
+
+An empty list allows no place, and a place that cannot be read allows none either.
+When several places set the list, a source must match an entry in every one.
+Infinitary checks the source before it fetches anything, and again when the person presses **Add it**.
+A runbook or panel added earlier from a place the list leaves out stops working, and Settings shows it as **Blocked by your organization** with **Remove**.
+Built-in runbooks keep working, and so do the runbooks and panels the person makes.
+
 ## Download the samples
 
 Each sample sets all five switches to `true`, allows only **Automatic review** and **Ask first**, and gives one example rule in each review list.
@@ -279,6 +301,7 @@ A place that cannot be read, and keys or values this version does not know, each
   **Set by your organization** lists the allowed modes and how many rules each review list holds.
 - With hooks set, **Hooks** in Settings → **General** lists your organization's hooks under **Set by your organization**, read-only, each with its command, time limit, the place it comes from and whether it runs.
   With only your organization's hooks allowed, **Hooks** reads **Off** with the place that sets it, and the person's own hooks cannot be turned on or changed.
+- With added runbooks and panels limited, the **Where runbooks and panels come from** row lists your entries, and each blocked one reads **Blocked by your organization**, in Settings → **Runbooks** or under **Your panels** in Settings → **General**.
 
 See [Settings](/settings/#general) for the rest of General, and [What leaves your computer](/what-leaves-your-computer/) for what each part sends.
 

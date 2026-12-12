@@ -14,6 +14,8 @@ source:
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
     "b8d462f8e5666041"
+  "#allow-runbooks-and-panels-only-from-places-you-choose":
+    "00e57da3694cf551"
   "#download-the-samples":
     "056a924464d3f6ae"
   "#where-the-policy-lives":
@@ -33,7 +35,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "98a4862b3e42bdd3"
+    "bfc71f02d5578f6c"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -206,6 +208,28 @@ Unter Claude wird ein Hook, den auch die eigenen verwalteten Einstellungen von C
 Jedes Beispiel enthält beide Schlüssel: Lösche im Mac-Profil die beiden Zeilen des Kommentars um sie herum; aktiviere unter Windows **Run your organization's hooks**, mit den Hooks als JSON-Text in einer Zeile, und **Run only your organization's hooks**; lege bei Dateien `hooks.json` in `managed-policy.d`.
 Ersetze den Befehl des Beispiels durch den Pfad des Programms, das du installiert hast, denn solange dort kein Programm liegt, stoppt der Beispiel-Hook jeden Shell-Befehl.
 
+## Leitfäden und Panels nur von Orten erlauben, die du wählst {#allow-runbooks-and-panels-only-from-places-you-choose}
+
+`allowedInstallSources` listet die einzigen Orte, von denen der erste Offizier einen Leitfaden oder ein Panel hinzufügen darf.
+Jeder Eintrag ist eine Zeile Text:
+
+| Eintrag | Was er erlaubt |
+| --- | --- |
+| `folder:/Library/Company/Runbooks` | Diesen Ordner und alles darin, mit jedem Link aufgelöst. |
+| `git:github.com/your-company` | Git-Adressen auf diesem Host unter diesem Pfad, über https oder ssh. |
+| `npm:@your-company` | npm-Pakete in diesem Scope oder ein Paket mit genau diesem Namen, aus npms eigener Registry. |
+| `npm:@your-company https://npm.example.com/` | Dasselbe aus deiner eigenen Registry, egal was die npm-Einstellungen der Person sagen. |
+
+```json
+{ "allowedInstallSources": ["git:github.com/your-company", "npm:@your-company"] }
+```
+
+Eine leere Liste erlaubt keinen Ort, und ein Ort, der sich nicht lesen lässt, erlaubt auch keinen.
+Legen mehrere Orte die Liste fest, muss eine Quelle in jeder einen Eintrag treffen.
+Infinitary prüft die Quelle, bevor es etwas holt, und noch einmal, wenn die Person **Hinzufügen** drückt.
+Ein früher hinzugefügter Leitfaden oder ein Panel von einem Ort, den die Liste auslässt, funktioniert nicht mehr, und die Einstellungen zeigen ihn als **Von deiner Organisation blockiert** mit **Entfernen**.
+Mitgelieferte Leitfäden funktionieren weiter, ebenso die Leitfäden und Panels, die die Person selbst macht.
+
 ## Die Beispiele herunterladen {#download-the-samples}
 
 Jedes Beispiel setzt alle fünf Schalter auf `true`, erlaubt nur **Automatisches Review** und **Vorher fragen** und gibt in jeder Review-Liste eine Beispielregel.
@@ -338,6 +362,7 @@ Ein Ort, der nicht gelesen werden kann, und Schlüssel oder Werte, die diese Ver
   **Von deiner Organisation festgelegt** listet die erlaubten Modi und wie viele Regeln jede Review-Liste enthält.
 - Sind Hooks festgelegt, listet **Hooks** in Einstellungen → **Allgemein** die Hooks deiner Organisation unter **Von deiner Organisation festgelegt**, schreibgeschützt, jeden mit seinem Befehl, seinem Zeitlimit, dem Ort, von dem er kommt, und ob er läuft.
   Sind nur die Hooks deiner Organisation erlaubt, zeigt **Hooks** **Aus** mit dem Ort, der es festlegt, und die eigenen Hooks der Person lassen sich weder einschalten noch ändern.
+- Sind hinzugefügte Leitfäden und Panels begrenzt, listet die Zeile **Herkunft von Leitfäden und Panels** deine Einträge, und jeder blockierte zeigt **Von deiner Organisation blockiert**, in Einstellungen → **Leitfäden** oder unter **Deine Panels** in Einstellungen → **Allgemein**.
 
 Siehe [Einstellungen](/de/settings/#general) für den Rest von Allgemein und [Was deinen Computer verlässt](/de/what-leaves-your-computer/) dafür, was jeder Teil sendet.
 

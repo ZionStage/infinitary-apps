@@ -14,6 +14,8 @@ source:
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
     "b8d462f8e5666041"
+  "#allow-runbooks-and-panels-only-from-places-you-choose":
+    "00e57da3694cf551"
   "#download-the-samples":
     "056a924464d3f6ae"
   "#where-the-policy-lives":
@@ -33,7 +35,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "98a4862b3e42bdd3"
+    "bfc71f02d5578f6c"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -206,6 +208,28 @@ Trên Claude, hook mà cài đặt được quản lý của chính Claude Code 
 Mỗi mẫu đều có cả hai khóa: trong hồ sơ Mac, xóa hai dòng chú thích bao quanh chúng; trên Windows, bật **Run your organization's hooks**, với hook là văn bản JSON trên một dòng, và **Run only your organization's hooks**; với tệp, thêm `hooks.json` vào `managed-policy.d`.
 Thay lệnh của mẫu bằng đường dẫn của chương trình bạn đã cài, vì cho tới khi có chương trình ở đó, hook mẫu sẽ dừng mọi lệnh shell.
 
+## Chỉ cho phép quy trình và bảng từ những nơi bạn chọn {#allow-runbooks-and-panels-only-from-places-you-choose}
+
+`allowedInstallSources` liệt kê những nơi duy nhất mà thuyền phó có thể thêm quy trình hoặc bảng từ đó.
+Mỗi mục là một dòng văn bản:
+
+| Mục | Cho phép gì |
+| --- | --- |
+| `folder:/Library/Company/Runbooks` | Thư mục đó và mọi thứ bên trong, theo mọi liên kết. |
+| `git:github.com/your-company` | Địa chỉ Git trên máy chủ đó dưới đường dẫn đó, qua https hoặc ssh. |
+| `npm:@your-company` | Gói npm trong phạm vi đó, hoặc một gói theo đúng tên, từ registry của chính npm. |
+| `npm:@your-company https://npm.example.com/` | Như trên, từ registry của riêng bạn, bất kể cài đặt npm của người dùng. |
+
+```json
+{ "allowedInstallSources": ["git:github.com/your-company", "npm:@your-company"] }
+```
+
+Danh sách trống không cho phép nơi nào, và một nơi không đọc được cũng không cho phép nơi nào.
+Khi nhiều nơi đặt danh sách, nguồn phải khớp với một mục trong từng nơi.
+Infinitary kiểm tra nguồn trước khi tải bất cứ thứ gì, và kiểm tra lại khi người dùng nhấn **Thêm**.
+Quy trình hoặc bảng đã thêm trước đó từ một nơi ngoài danh sách sẽ ngừng hoạt động, và Cài đặt hiển thị nó là **Bị tổ chức của bạn chặn** với **Gỡ bỏ**.
+Các quy trình tích hợp sẵn vẫn hoạt động, và các quy trình và bảng do người dùng tự làm cũng vậy.
+
 ## Tải các mẫu {#download-the-samples}
 
 Mỗi mẫu đặt cả năm công tắc thành `true`, chỉ cho phép **Rà soát tự động** và **Hỏi trước**, và đưa một quy tắc ví dụ vào mỗi danh sách rà soát.
@@ -338,6 +362,7 @@ Một nơi không đọc được, và các khóa hay giá trị mà phiên bả
   **Do tổ chức của bạn đặt** liệt kê các chế độ được phép và số quy tắc trong mỗi danh sách rà soát.
 - Khi có hook được đặt, **Hook** trong Cài đặt → **Chung** liệt kê hook của tổ chức bạn trong **Do tổ chức của bạn đặt**, chỉ đọc, mỗi hook kèm lệnh, giới hạn thời gian, nơi nó đến từ và việc nó có chạy hay không.
   Khi chỉ hook của tổ chức bạn được phép, **Hook** hiện **Tắt** cùng nơi đặt nó, và hook riêng của người đó không thể bật hay thay đổi.
+- Khi quy trình và bảng được thêm bị giới hạn, hàng **Nơi lấy quy trình và bảng** liệt kê các mục của bạn, và mỗi mục bị chặn hiển thị **Bị tổ chức của bạn chặn**, trong Cài đặt → **Quy trình** hoặc dưới **Bảng của bạn** trong Cài đặt → **Chung**.
 
 Xem [Cài đặt](/vi/settings/#general) để biết phần còn lại của Chung, và [Những gì rời khỏi máy tính của bạn](/vi/what-leaves-your-computer/) để biết mỗi phần gửi gì.
 

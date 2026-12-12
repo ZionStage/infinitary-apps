@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { HOOK_COMMAND_MAX } from "./hooks";
 import * as m from "./i18n/messages.generated";
+import { installEntrySchema } from "./installSources";
 import {
   type RemoteKind,
   type RemotePolicy,
@@ -69,6 +70,7 @@ export const POLICY_KEY_RULES = {
   disableBuiltInBrowserEngine: { kind: "switch" },
   allowedApprovalModes: { kind: "allow", item: z.enum(["full", "auto", "ask"]) },
   allowRemoteAccess: { kind: "allow", item: remoteKindSchema },
+  allowedInstallSources: { kind: "allow", item: installEntrySchema },
   autoReview: {
     kind: "lists",
     lists: ["environment", "allow", "soft_deny", "hard_deny"],
@@ -713,6 +715,8 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
       return m.settingsCrewActions();
     case "allowRemoteAccess":
       return m.settingsPolicyRemoteAllow();
+    case "allowedInstallSources":
+      return m.settingsPolicyInstallSources();
     case "autoReview":
       return m.settingsPolicyAutoReview();
     case "updateChannel":

@@ -14,6 +14,8 @@ source:
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
     "b8d462f8e5666041"
+  "#allow-runbooks-and-panels-only-from-places-you-choose":
+    "00e57da3694cf551"
   "#download-the-samples":
     "056a924464d3f6ae"
   "#where-the-policy-lives":
@@ -33,7 +35,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "98a4862b3e42bdd3"
+    "bfc71f02d5578f6c"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -206,6 +208,28 @@ Claude에서는 Claude Code 자체의 관리형 설정에도 있는 훅을 Claud
 각 샘플에 두 키가 모두 들어 있어요. Mac 프로파일에서는 두 키를 감싼 주석 두 줄을 삭제하고, Windows에서는 **Run your organization's hooks**(조직의 훅 실행)를 사용으로 설정해 훅을 한 줄의 JSON 텍스트로 넣고 **Run only your organization's hooks**(조직의 훅만 실행)도 사용으로 설정하고, 파일을 쓸 때는 `hooks.json`을 `managed-policy.d`에 추가하세요.
 샘플의 명령은 설치한 프로그램의 경로로 바꾸세요. 그곳에 프로그램이 있기 전까지 샘플 훅은 모든 셸 명령을 멈춰요.
 
+## 정한 곳에서만 런북과 패널 허용하기 {#allow-runbooks-and-panels-only-from-places-you-choose}
+
+`allowedInstallSources`에는 일등항해사가 런북이나 패널을 추가할 수 있는 곳만 나열해요.
+각 항목은 한 줄의 텍스트예요.
+
+| 항목 | 허용하는 것 |
+| --- | --- |
+| `folder:/Library/Company/Runbooks` | 그 폴더와 그 안의 모든 것. 링크는 모두 따라가서 비교해요. |
+| `git:github.com/your-company` | 그 호스트의 그 경로 아래 있는 Git 주소(https 또는 ssh). |
+| `npm:@your-company` | 그 범위의 npm 패키지, 또는 이름이 정확히 같은 패키지 하나. npm 자체 레지스트리에서 가져와요. |
+| `npm:@your-company https://npm.example.com/` | 같은 것을 회사 레지스트리에서 가져와요. 사용자의 npm 설정과는 상관없어요. |
+
+```json
+{ "allowedInstallSources": ["git:github.com/your-company", "npm:@your-company"] }
+```
+
+빈 목록은 어떤 곳도 허용하지 않고, 읽을 수 없는 곳도 아무것도 허용하지 않아요.
+여러 곳이 목록을 정하면, 출처가 각 목록의 항목과 맞아야 해요.
+Infinitary는 무엇이든 가져오기 전에 출처를 확인하고, 사용자가 **추가**를 누를 때 한 번 더 확인해요.
+목록에 없는 곳에서 이전에 추가한 런북이나 패널은 작동하지 않고, 설정에 **조직이 차단함**과 **제거**가 표시돼요.
+기본 제공 런북은 계속 작동하고, 사용자가 직접 만든 런북과 패널도 마찬가지예요.
+
 ## 샘플 내려받기 {#download-the-samples}
 
 각 샘플은 다섯 스위치를 모두 `true`로 설정하고, **자동 검토**와 **먼저 묻기**만 허용하며, 검토 목록마다 예시 규칙을 하나씩 넣어 둬요.
@@ -338,6 +362,7 @@ printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')"
   **조직에서 설정함**에는 허용된 모드와 각 검토 목록에 든 규칙 수가 나와요.
 - 훅이 설정되어 있으면 설정 → **일반**의 **훅**에서 **조직에서 설정함** 아래에 조직의 훅이 읽기 전용으로 나오고, 각각 명령, 제한 시간, 설정된 곳, 실행 여부가 함께 표시돼요.
   조직의 훅만 허용되면 **훅**은 그것을 설정한 곳과 함께 **꺼짐**으로 표시되고, 그 사람의 훅은 켜거나 바꿀 수 없어요.
+- 추가하는 런북과 패널이 제한되면 **런북과 패널을 가져오는 곳** 줄에 항목이 나열되고, 차단된 것은 설정 → **런북** 또는 설정 → **일반**의 **내 패널** 아래에 **조직이 차단함**으로 표시돼요.
 
 일반의 나머지 항목은 [설정](/ko/settings/#general)을, 각 부분이 보내는 내용은 [컴퓨터 밖으로 나가는 것](/ko/what-leaves-your-computer/)을 보세요.
 

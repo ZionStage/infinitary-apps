@@ -14,6 +14,8 @@ source:
     "e5a1fb566fedc593"
   "#run-your-organizations-hooks":
     "b8d462f8e5666041"
+  "#allow-runbooks-and-panels-only-from-places-you-choose":
+    "00e57da3694cf551"
   "#download-the-samples":
     "056a924464d3f6ae"
   "#where-the-policy-lives":
@@ -33,7 +35,7 @@ source:
   "#how-each-computer-reads-it":
     "191d5d4a4676b70b"
   "#what-people-see-on-a-managed-computer":
-    "98a4862b3e42bdd3"
+    "bfc71f02d5578f6c"
   "#what-the-switches-leave-out":
     "526cad75fc76f61d"
   "#send-usage-errors-and-an-audit-log-to-your-collector":
@@ -206,6 +208,28 @@ Sur Claude, un hook que les réglages gérés de Claude Code contiennent aussi e
 Chaque exemple contient les deux clés : dans le profil Mac, supprimez les deux lignes du commentaire qui les entoure ; sous Windows, activez **Run your organization's hooks** (exécuter les hooks de votre organisation), avec les hooks en texte JSON sur une seule ligne, et **Run only your organization's hooks** (n’exécuter que les hooks de votre organisation) ; avec les fichiers, ajoutez `hooks.json` à `managed-policy.d`.
 Remplacez la commande de l’exemple par le chemin du programme que vous avez installé, car tant qu’aucun programme ne s’y trouve, le hook d’exemple arrête chaque commande shell.
 
+## N’autoriser les procédures et les panneaux que depuis les endroits choisis {#allow-runbooks-and-panels-only-from-places-you-choose}
+
+`allowedInstallSources` liste les seuls endroits depuis lesquels le second peut ajouter une procédure ou un panneau.
+Chaque entrée est une ligne de texte :
+
+| Entrée | Ce qu’elle autorise |
+| --- | --- |
+| `folder:/Library/Company/Runbooks` | Ce dossier et tout ce qu’il contient, chaque lien étant suivi. |
+| `git:github.com/your-company` | Les adresses Git de cet hôte sous ce chemin, en https ou en ssh. |
+| `npm:@your-company` | Les paquets npm de cette portée, ou un paquet par son nom exact, depuis le registre de npm. |
+| `npm:@your-company https://npm.example.com/` | La même chose, depuis votre propre registre, quels que soient les réglages npm de la personne. |
+
+```json
+{ "allowedInstallSources": ["git:github.com/your-company", "npm:@your-company"] }
+```
+
+Une liste vide n’autorise aucun endroit, et un endroit illisible n’en autorise aucun non plus.
+Quand plusieurs endroits fixent la liste, une source doit correspondre à une entrée dans chacun.
+Infinitary vérifie la source avant de récupérer quoi que ce soit, puis de nouveau quand la personne appuie sur **L’ajouter**.
+Une procédure ou un panneau ajouté plus tôt depuis un endroit que la liste exclut cesse de fonctionner, et les Réglages l’affichent comme **Bloqué par votre organisation** avec **Retirer**.
+Les procédures intégrées continuent de fonctionner, tout comme les procédures et panneaux que la personne crée.
+
 ## Télécharger les exemples {#download-the-samples}
 
 Chaque exemple met les cinq interrupteurs à `true`, n’autorise que **Revue automatique** et **Demander d’abord**, et donne une règle d’exemple dans chaque liste de revue.
@@ -338,6 +362,7 @@ Un endroit illisible, ainsi que les clés ou valeurs que cette version ne conna�
   **Défini par votre organisation** liste les modes autorisés et le nombre de règles de chaque liste de revue.
 - Avec des hooks fixés, **Hooks** dans Réglages → **Général** liste les hooks de votre organisation sous **Défini par votre organisation**, en lecture seule, chacun avec sa commande, son délai, l’endroit d’où il vient et s’il s’exécute.
   Quand seuls les hooks de votre organisation sont autorisés, **Hooks** affiche **Désactivé** avec l’endroit qui le fixe, et les hooks propres à la personne ne peuvent être ni activés ni modifiés.
+- Avec les procédures et panneaux ajoutés limités, la ligne **Provenance des procédures et des panneaux** liste vos entrées, et chacun de ceux qui sont bloqués affiche **Bloqué par votre organisation**, dans Réglages → **Procédures** ou sous **Vos panneaux** dans Réglages → **Général**.
 
 Voir [Réglages](/fr/settings/#general) pour le reste de Général, et [Ce qui quitte votre ordinateur](/fr/what-leaves-your-computer/) pour ce que chaque partie envoie.
 
