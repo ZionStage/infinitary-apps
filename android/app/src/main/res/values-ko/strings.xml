@@ -1957,6 +1957,9 @@
     <string name="devicesUpdateSaving">%1$s에서 작업을 저장하고 있어요.</string>
     <string name="devicesUpdateSavingUntil">%1$s에도 작업이 실행 중이면 그때 멈추고 업데이트 후에 이어서 진행돼요.</string>
     <string name="devicesUpdateWaitingFor">%1$s이 실행 중인 일을 마치기를 기다리고 있어요.</string>
+    <string name="devicesWindowsInstallThere">나중에 다시 시도하거나 %1$s에 Infinitary %2$s을(를) 설치하면 새 버전으로 계속합니다.</string>
+    <string name="devicesWindowsNoZip">Infinitary %1$s의 Windows용 사본이 게시되지 않아 그곳에서는 아무것도 바뀌지 않았습니다.</string>
+    <string name="devicesWindowsZipUnreachable">Infinitary %1$s의 다운로드에 연결할 수 없어 그곳에서는 아무것도 바뀌지 않았습니다.</string>
     <string name="devicesWorkCopyGone">%1$s에 작업을 시작하던 Infinitary 사본이 더 이상 없어서, 이제 그곳에 설치된 Infinitary에서 작업을 시작해요.</string>
     <string name="devicesWorkSavedByNewer">이 작업은 더 새로운 Infinitary가 저장했기 때문에 이 버전은 그대로 둬요. 계속하려면 여기에 그 새로운 Infinitary를 설치하세요.</string>
     <string name="dialogAdd">추가</string>

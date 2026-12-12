@@ -1810,6 +1810,9 @@ devicesUpdateResuming	device
 devicesUpdateSaving	device	
 devicesUpdateSavingUntil	time	
 devicesUpdateWaitingFor	tasks	
+devicesWindowsInstallThere	device,version	
+devicesWindowsNoZip	version	
+devicesWindowsZipUnreachable	version	
 devicesWorkCopyGone	device	
 devicesWorkSavedByNewer		
 dialogAdd		

@@ -1739,6 +1739,9 @@
 "devicesUpdateSaving" = "%1$@ で作業を保存しています。";
 "devicesUpdateSavingUntil" = "%1$@ になっても作業が実行中なら、その時点で止められ、アップデート後に続きます。";
 "devicesUpdateWaitingFor" = "%1$@ が実行中の処理を終えるのを待っています。";
+"devicesWindowsInstallThere" = "後でもう一度試すか、%1$@ に Infinitary %2$@ をインストールすると、新しいバージョンで続行します。";
+"devicesWindowsNoZip" = "Infinitary %1$@ の Windows 用コピーは公開されていないため、そこでは何も変わっていません。";
+"devicesWindowsZipUnreachable" = "Infinitary %1$@ のダウンロードに接続できなかったため、そこでは何も変わっていません。";
 "devicesWorkCopyGone" = "%1$@ には作業の起動元だった Infinitary のコピーがもうないため、作業はそこにインストールされた Infinitary から起動するようになりました。";
 "devicesWorkSavedByNewer" = "この作業は新しいバージョンの Infinitary が保存したため、このバージョンはそのままにします。続けるには、その新しい Infinitary をここにインストールしてください。";
 "dialogAdd" = "追加";

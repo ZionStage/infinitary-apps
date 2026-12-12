@@ -1816,6 +1816,9 @@ public enum PhoneMessages {
     public static func `devicesUpdateSaving`(`device`: String) -> String { PhoneWords.format("devicesUpdateSaving", [`device`]) }
     public static func `devicesUpdateSavingUntil`(`time`: String) -> String { PhoneWords.format("devicesUpdateSavingUntil", [`time`]) }
     public static func `devicesUpdateWaitingFor`(`tasks`: String) -> String { PhoneWords.format("devicesUpdateWaitingFor", [`tasks`]) }
+    public static func `devicesWindowsInstallThere`(`device`: String, `version`: String) -> String { PhoneWords.format("devicesWindowsInstallThere", [`device`, `version`]) }
+    public static func `devicesWindowsNoZip`(`version`: String) -> String { PhoneWords.format("devicesWindowsNoZip", [`version`]) }
+    public static func `devicesWindowsZipUnreachable`(`version`: String) -> String { PhoneWords.format("devicesWindowsZipUnreachable", [`version`]) }
     public static func `devicesWorkCopyGone`(`device`: String) -> String { PhoneWords.format("devicesWorkCopyGone", [`device`]) }
     public static func `devicesWorkSavedByNewer`() -> String { PhoneWords.format("devicesWorkSavedByNewer", []) }
     public static func `dialogAdd`() -> String { PhoneWords.format("dialogAdd", []) }
@@ -9145,6 +9148,9 @@ extension PhoneWords {
         "devicesUpdateSaving": ["device"],
         "devicesUpdateSavingUntil": ["time"],
         "devicesUpdateWaitingFor": ["tasks"],
+        "devicesWindowsInstallThere": ["device", "version"],
+        "devicesWindowsNoZip": ["version"],
+        "devicesWindowsZipUnreachable": ["version"],
         "devicesWorkCopyGone": ["device"],
         "devicesWorkSavedByNewer": [],
         "dialogAdd": [],

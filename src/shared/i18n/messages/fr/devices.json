@@ -309,6 +309,9 @@
   "devicesUpdateSaving": "Enregistrement du travail sur {device}.",
   "devicesUpdateSavingUntil": "Si du travail tourne encore à {time}, il est alors arrêté et reprend après la mise à jour.",
   "devicesUpdateWaitingFor": "En attente que {tasks} termine ce qui est en cours.",
+  "devicesWindowsInstallThere": "Réessaie plus tard, ou installe Infinitary {version} sur {device}, et il continue avec la nouvelle version.",
+  "devicesWindowsNoZip": "Aucune copie Windows d’Infinitary {version} n’est publiée, donc rien n’a changé là-bas.",
+  "devicesWindowsZipUnreachable": "Les téléchargements d’Infinitary {version} sont injoignables, donc rien n’a changé là-bas.",
   "devicesWorkCopyGone": "{device} n’avait plus la copie d’Infinitary à partir de laquelle son travail démarrait, donc son travail démarre maintenant depuis l’Infinitary installé là-bas.",
   "devicesWorkSavedByNewer": "Une version plus récente d’Infinitary a enregistré ce travail, donc cette version le laisse tel quel. Installez ici cette version plus récente d’Infinitary pour continuer."
 }
