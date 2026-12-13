@@ -138,6 +138,8 @@ WebView runs a body's frame on its page's thread and every page of the app on on
 In the body's place the stopped card says it stopped responding, says its choices use the last saved answers when the body gave any, and offers Retry, which builds the body again from the card's draft; it stays stopped through a new look or a renderer Android ended until Retry or a new version of the card, as the iPhone keeps a body by its offer.
 A stopped card keeps no page while another tab shows on a compact window, so its body is built again when Home comes back.
 A choice or reply on a stopped card carries the body's last answers as a fallback reading with the gap `no-fresh-reading`, and a stopped body that gave none says the card is not ready and sends nothing until Retry.
+A card keeps one 48 dp bar in place, as the iPhone does (INF-6136, `CardBar`): its kind, a review finding, the quick mark, its task's key, where its crewmate runs and the minus that puts it aside, all centred on one line.
+The title, body, sound, files, secret fields, thread, reply row and choices scroll under the bar in the card's one scroller (`card-scroll`), in the iPhone's foot order with the choices last; on a phone on its side, a window shorter than 480 dp, the bar scrolls with them so the card's words keep the room.
 A card's choices sit at its foot in the iPhone's footer order, quiet ones such as the app's Decline first and the default last at the trailing edge, wrapping onto another line when they do not fit, and a label wider than the row wraps inside its button; a live note has only its one button, Done or Got it.
 While a required question in the body has no answer, the default is drawn muted, a faint hairline with muted words, and a press on it says to answer each required question first.
 A decision whose body asks questions starts its choices' first line with the count of its answers, in the iPhone's words (`CardAnswersCount`): the questions still to answer, then the picks once every required one has one, with the changed answers and those left to their default after them.
@@ -150,9 +152,9 @@ A scroll still in progress takes the next press to stop itself, and a swipe that
 The minus hears a press its card or the row took that way as its own tap once the finger lifts where it pressed (`tapThroughScroll`), so a tap on it right after a swipe still puts the card aside or shows the refusal.
 A change runs on the session's own scope, so a card that leaves at the tap still hears its outcome.
 Critique on a ready plan card (#426) answers nothing, as on the Mac: its tap sends the choice with no intent (`PhoneSession.pressInPlace`), so the card stays on the row and the computer redraws it in place, and a refusal shows in the change notice.
-Replies keep their drafts per card, threads show under the card, and changes are off with the session's words while the computer is out of reach or lets the phone only read.
+Replies keep their drafts per card, a card's thread shows above its reply row, and changes are off with the session's words while the computer is out of reach or lets the phone only read.
 While a card's reply or a text box in its body holds the on-screen keyboard, the pager and the message box step aside, the box keeping its draft and photos, and the card grows down to the keyboard; they come back as the keyboard closes.
-The card's scroller keeps the field wholly in view with 16 dp under it wherever its shown height holds both (`PhoneTyping.rest`), and a person's own scroll while typing stays where they put it; the reply sits under the card's choices, so it always rests by that margin.
+The card's scroller keeps the field wholly in view with 16 dp under it wherever its shown height holds both (`PhoneTyping.rest`), and a person's own scroll while typing stays where they put it; the reply sits above the card's choices, so it always has room to rest by that margin.
 A reply holding the keyboard grows no taller than the card shows, scrolling its own lines past that.
 While a field types in a card that runs past its scroller, the card runs 16 dp further at its end, so a field at the foot can rest with that margin too.
 The body's focused text box comes from a script WebView starts in every frame of the card's page, as the iPhone's `CardFocus` reads it (`CardBody.FOCUS`); the trusted page adds where the frame sits and passes it to native code.
@@ -509,7 +511,7 @@ A journey back without some of its iPhone part's cards names them here with the 
 | `address` | `testJoinByAddress` | `AddressJourney` |
 | `pick` | `testMenuPickSurvivesAWorkspaceRedraw` | `PickJourney` |
 | `cards-revise` | `testRevisionKeepsTheThreadShowing` | Phase 1, pending INF-11812 |
-| `cards-top-bar` | `testCardTopBar` | Phase 1, pending INF-11812 |
+| `cards-top-bar` | `testCardTopBar` | `CardsTopBarJourney` |
 | `cards-revised-scroll` | `testRevisedCardScrollsToItsChoices` | `CardsRevisedScrollJourney` |
 | `project-filter` | `testProjectFilter` | `ProjectFilterJourney` |
 | `project-filter-cards` | `testProjectFilterCards` | Phase 1, pending INF-11856 |
