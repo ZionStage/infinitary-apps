@@ -21,6 +21,7 @@ class ProbeA11yJourney : TalkJourney() {
         val rounds = args.getString("rounds")?.toIntOrNull() ?: 10
         val commands = (args.getString("cards") ?: "plan-careful-card,batch-setup-card").split(",")
         var misses = 0
+        val healed = mutableListOf<String>()
         repeat(rounds) { round ->
             for (command in commands) {
                 val card = home(command)
@@ -55,11 +56,14 @@ class ProbeA11yJourney : TalkJourney() {
                         if (now) { healedBy = name; break }
                     }
                     Log.i(TAG, "round=$round card=$command healedBy=$healedBy")
+                    healed += "$round/$command:$healedBy"
                     if (healedBy != null) webTree()
                 }
             }
         }
         Log.i(TAG, "misses=$misses of ${rounds * commands.size}")
+        // The check keeps a journey's logcat only when it fails, so the probe always fails with its tally.
+        throw AssertionError("A11YPROBE misses=$misses of ${rounds * commands.size}; healed=$healed")
     }
 
     /** Diagnostic only: the plain fields of Chromium's accessibility objects behind the first WebView's provider. */
