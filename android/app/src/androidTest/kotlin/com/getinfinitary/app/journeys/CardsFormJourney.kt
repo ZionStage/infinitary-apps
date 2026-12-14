@@ -59,14 +59,14 @@ class CardsFormJourney : Journey() {
         val before = home("card-state", method = "GET")
         assertEquals("Nothing left the body before a press", 0, before.getInt("leaks"))
         eventually("The shown card is marked seen on the computer") { channels().contains("inf:cards:seen-update") }
-        reveal(By.text("Try to leave the card"), "the body's leave button").click()
+        reach(By.text("Try to leave the card"), "the body's leave button").click()
         // A loaded body cannot navigate away or reach the loopback address; the form below still works.
         reveal(By.text(BOUNDARY), "the boundary words after the leave press")
         assertEquals("A press that tries to leave the card leaks nothing", 0, home("card-state", method = "GET").getInt("leaks"))
         assertTrue("Nothing was chosen\n${dump()}", "inf:cards:act" !in channels())
 
         // The default choice waits for the required harbour.
-        reveal(By.res("card-action-choose"), "the default choice").click()
+        reach(By.res("card-action-choose"), "the default choice").click()
         seeText("Answer each required question first.")
         assertTrue("A refused default sends no choice", home("card-state", method = "GET").isNull("choice"))
 
@@ -87,7 +87,7 @@ class CardsFormJourney : Journey() {
         // A drag that starts on the body's own slider moves the slider and never the card. The finger rests on the slider
         // for 50 ms, then drags slowly for 600 ms, as the iPhone's press and slow drag do.
         val shownPlace = place()
-        val depth = reveal(By.clazz("android.widget.SeekBar"), "the body's Chart depth slider").visibleBounds
+        val depth = reach(By.clazz("android.widget.SeekBar"), "the body's Chart depth slider").visibleBounds
         requireVisible(By.text("Chart depth 8"), "the slider at the fixture's depth before the drag", 2_000)
         val from = Point(depth.left + depth.width() * 8 / 10, depth.centerY())
         val to = depth.left + depth.width() / 20
@@ -104,10 +104,10 @@ class CardsFormJourney : Journey() {
 
         // A finger held on a choice's words picks it, however long it stays down; the tap on North Basin then moves
         // the pick, so the answer that leaves is North Basin.
-        reveal(By.text("South Basin"), "South Basin").click(1_500)
+        reach(By.text("South Basin"), "South Basin").click(1_500)
         home("draft-wait", body = """{"card":"choice","answers":{"harbour":["south"]}}""")
-        reveal(By.text("North Basin"), "North Basin").click()
-        reveal(By.text("Move the marker"), "the marker button").click()
+        reach(By.text("North Basin"), "North Basin").click()
+        reach(By.text("Move the marker"), "the marker button").click()
         reveal(By.text("Marker inside the harbour"), "the moved marker")
         // The phone's draft holds the pick before paging can rebuild the body.
         home("draft-wait", body = """{"card":"choice","answers":{"harbour":["north"]}}""")
@@ -118,7 +118,7 @@ class CardsFormJourney : Journey() {
         chevron(next = false)
         cardTitle(choice)
 
-        reveal(By.res("card-action-choose"), "the default choice").click()
+        reach(By.res("card-action-choose"), "the default choice").click()
         assertTrue("The chosen card left Home\n${dump()}", waitForGone(By.res(choiceCard)))
         val past = eventually("The computer recorded the choice") { home("card-state", method = "GET").optJSONObject("choice") }
         val answers = past.getJSONArray("answers")
@@ -169,10 +169,26 @@ class CardsFormJourney : Journey() {
     }
 
     /**
-     * Finds what matches on the shown card, scrolling the card until it shows inside the card's scroller: UiAutomator
-     * reads only what is on the screen. What lies above the scroller is scrolled down to first, the rest up from below.
+     * Finds what matches on the shown card, scrolling the card down and then up until it shows: UiAutomator reads only
+     * what is on the screen.
      */
     private fun reveal(selector: BySelector, why: String, timeout: Long = 2_000): UiObject2 {
+        waitFor(selector, timeout)?.let { return it }
+        for (direction in listOf(Direction.DOWN, Direction.UP)) {
+            for (step in 0 until 12) {
+                device.findObject(selector)?.let { return it }
+                if (!scrollCard(direction)) break
+            }
+        }
+        return requireVisible(selector, why, 2_000)
+    }
+
+    /**
+     * Finds what matches on the shown card and scrolls it wholly inside the card's scroller, where a touch lands on it:
+     * the card's bar covers what scrolls up under it, yet the body's page still reports its words there as on the
+     * screen, and a tap on them lands on the bar. What lies above the scroller is scrolled down to first.
+     */
+    private fun reach(selector: BySelector, why: String, timeout: Long = 2_000): UiObject2 {
         val top = runCatching { waitFor(selector, timeout)?.visibleBounds?.top }.getOrNull()
         val above = top != null && top < (shownColumn()?.visibleBounds?.top ?: top)
         for (direction in if (above) listOf(Direction.UP, Direction.DOWN) else listOf(Direction.DOWN, Direction.UP)) {
@@ -184,10 +200,7 @@ class CardsFormJourney : Journey() {
         return inScroller(selector) ?: throw AssertionError("Never showed inside the card's scroller: $why\n${dump()}")
     }
 
-    /**
-     * What matches once it lies wholly inside the shown card's scroller. The card's bar covers what scrolls up under it,
-     * yet the body's page still reports its words there as on the screen, and a tap on them lands on the bar.
-     */
+    /** What matches once it lies wholly inside the shown card's scroller. */
     private fun inScroller(selector: BySelector): UiObject2? = runCatching {
         val frame = shownColumn()?.visibleBounds ?: return@runCatching null
         device.findObjects(selector).firstOrNull { it.visibleBounds.let { b -> b.top >= frame.top && b.bottom <= frame.bottom } }
