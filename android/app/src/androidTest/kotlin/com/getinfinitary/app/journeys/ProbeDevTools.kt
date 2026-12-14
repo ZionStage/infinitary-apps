@@ -84,11 +84,17 @@ class ProbeDevTools private constructor(private val socket: LocalSocket) : AutoC
         fun pages(): JSONArray = connect().use { socket ->
             socket.outputStream.write("GET /json/list HTTP/1.1\r\nHost: localhost\r\n\r\n".toByteArray())
             val head = headers(socket.inputStream)
-            val length = Regex("(?i)content-length: *(\\d+)").find(head)?.groupValues?.get(1)?.toInt() ?: 0
-            val body = ByteArray(length)
-            var at = 0
-            while (at < length) { val got = socket.inputStream.read(body, at, length - at); if (got < 0) break; at += got }
-            JSONArray(String(body, 0, at))
+            val length = Regex("(?i)content-length: *(\\d+)").find(head)?.groupValues?.get(1)?.toInt()
+            val body = ByteArrayOutputStream()
+            val chunk = ByteArray(8192)
+            // Without a length the server ends the answer by closing the socket.
+            while (length == null || body.size() < length) {
+                val got = runCatching { socket.inputStream.read(chunk) }.getOrDefault(-1)
+                if (got < 0) break
+                body.write(chunk, 0, got)
+            }
+            val text = body.toString("UTF-8")
+            runCatching { JSONArray(text) }.getOrElse { error("DevTools answered ${head.take(200)} ${text.take(300)}") }
         }
 
         fun open(path: String): ProbeDevTools {

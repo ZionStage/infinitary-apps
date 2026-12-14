@@ -193,8 +193,10 @@ class ProbeA11yJourney : TalkJourney() {
 
     private fun <T> devTools(use: (ProbeDevTools, String) -> T): T {
         val pages = ProbeDevTools.pages()
-        val listed = (0 until pages.length()).map { pages.getJSONObject(it) }.filter { it.optString("url").contains("/card/") }
+        val listed = (0 until pages.length()).map { pages.getJSONObject(it) }.filter { it.optString("type") == "page" }
+        if (listed.isEmpty()) error("no DevTools page among ${pages.toString().take(600)}")
         val page = listed.firstOrNull { it.optString("description").contains("\"visible\":true") } ?: listed.first()
+        Log.i(TAG, "devtools pages=${listed.size} picked url=${page.optString("url").take(80)} description=${page.optString("description").take(160)}")
         val path = "/devtools/" + page.getString("webSocketDebuggerUrl").substringAfter("/devtools/")
         return ProbeDevTools.open(path).use { tools ->
             val tree = tools.call("Page.getFrameTree").getJSONObject("result").getJSONObject("frameTree")
