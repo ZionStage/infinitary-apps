@@ -15,7 +15,7 @@ source:
   "#run-your-organizations-hooks":
     "b8d462f8e5666041"
   "#limit-what-the-crews-browser-opens":
-    "e6b37caaa06030bd"
+    "4f28b2714f8f4613"
   "#keep-sign-ins-to-your-organizations-accounts":
     "e0c30b9396bd948f"
   "#download-the-samples":
@@ -213,7 +213,7 @@ Remplacez la commande de l’exemple par le chemin du programme que vous avez in
 ## Limiter ce qu’ouvre le navigateur de l’équipage {#limit-what-the-crews-browser-opens}
 
 Cinq clés de plus limitent le navigateur de l’équipage sur l’ordinateur où il tourne, sans le désactiver.
-Une tâche sur un autre ordinateur de la personne suit la propre stratégie de cet ordinateur pour ces clés.
+Une tâche sur un autre ordinateur de la personne suit aussi pour ces clés la plus stricte entre la stratégie de cet ordinateur et celle de l’ordinateur où vit le second, comme pour toute autre clé.
 
 | Clé | Ce qu’elle fait |
 | --- | --- |

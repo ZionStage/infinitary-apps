@@ -15,7 +15,7 @@ source:
   "#run-your-organizations-hooks":
     "b8d462f8e5666041"
   "#limit-what-the-crews-browser-opens":
-    "e6b37caaa06030bd"
+    "4f28b2714f8f4613"
   "#keep-sign-ins-to-your-organizations-accounts":
     "e0c30b9396bd948f"
   "#download-the-samples":
@@ -213,7 +213,7 @@ Reemplaza el comando del ejemplo por la ruta del programa que instalaste, ya que
 ## Limitar lo que abre el navegador de la tripulación {#limit-what-the-crews-browser-opens}
 
 Cinco claves más limitan el navegador de la tripulación en la computadora donde se ejecuta, sin desactivarlo.
-Una tarea en otra de las computadoras de la persona sigue la propia directiva de esa computadora para estas claves.
+Una tarea en otra de las computadoras de la persona sigue también para estas claves la más estricta entre la directiva de esa computadora y la directiva donde vive el primer oficial, como con cualquier otra clave.
 
 | Clave | Lo que hace |
 | --- | --- |

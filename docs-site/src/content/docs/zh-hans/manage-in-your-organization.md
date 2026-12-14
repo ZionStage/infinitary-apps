@@ -15,7 +15,7 @@ source:
   "#run-your-organizations-hooks":
     "b8d462f8e5666041"
   "#limit-what-the-crews-browser-opens":
-    "e6b37caaa06030bd"
+    "4f28b2714f8f4613"
   "#keep-sign-ins-to-your-organizations-accounts":
     "e0c30b9396bd948f"
   "#download-the-samples":
@@ -213,7 +213,7 @@ Infinitary 不读取 Claude Code 的 `if` 过滤条件，所以带有这种条�
 ## 限制船员的浏览器打开的内容 {#limit-what-the-crews-browser-opens}
 
 另有五个键可以在船员的浏览器运行的电脑上限制它，而不必关闭它。
-在这个人的另一台电脑上运行的任务，在这些键上遵循那台电脑自己的策略。
+在这个人的另一台电脑上运行的任务，在这些键上也和其他键一样，遵循那台电脑的策略与大副所在电脑的策略中更严格的一方。
 
 | 键 | 作用 |
 | --- | --- |
