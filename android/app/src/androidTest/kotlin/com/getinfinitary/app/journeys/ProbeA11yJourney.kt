@@ -18,7 +18,7 @@ class ProbeA11yJourney : TalkJourney() {
         launchJoined()
         Log.i(TAG, "a11y ${services()}")
         Log.i(TAG, "chromium ${chromiumState()}")
-        val rounds = args.getString("rounds")?.toIntOrNull() ?: 8
+        val rounds = args.getString("rounds")?.toIntOrNull() ?: 10
         val commands = (args.getString("cards") ?: "plan-careful-card,batch-setup-card").split(",")
         var misses = 0
         repeat(rounds) { round ->
@@ -39,65 +39,27 @@ class ProbeA11yJourney : TalkJourney() {
                     picture("miss-$round-$command")
                     webTree()
                     Log.i(TAG, "MISS-WAIT round=$round card=$command")
-                    SystemClock.sleep((args.getString("missWait")?.toLongOrNull() ?: 10_000L))
-                    Log.i(TAG, "after wait found=${has(want)} ${web()}")
-                    Log.i(TAG, "chromium ${chromiumState()}")
-                    if ((args.getString("clearCache") ?: "1") == "1") {
-                        val cleared = clearChromiumCache()
-                        val now = soon(3_000) { has(want) }
-                        Log.i(TAG, "after cache clear ($cleared) found=$now ${web()}")
-                        if (now) {
-                            Log.i(TAG, "round=$round card=$command fixedByCacheClear")
-                            webTree()
-                            continue
-                        }
+                    SystemClock.sleep((args.getString("missWait")?.toLongOrNull() ?: 5_000L))
+                    Log.i(TAG, "after wait found=${has(want)} page=${js(PAGE_STATE)} ${web()}")
+                    // Each nudge is tried only while the words are still missing, cheapest first.
+                    val nudges = listOf(
+                        "invalidate" to { instrumentation.runOnMainSync { shownWeb()?.invalidate() } },
+                        "host-style" to { Log.i(TAG, "host-style js=${js(HOST_STYLE)}") },
+                        "frame-width" to { Log.i(TAG, "frame-width js=${js(FRAME_WIDTH)}") },
+                    )
+                    var healedBy: String? = null
+                    for ((name, nudge) in nudges) {
+                        nudge()
+                        val now = soon(4_000) { has(want) }
+                        Log.i(TAG, "round=$round card=$command nudge=$name found=$now page=${js(PAGE_STATE)} ${web()}")
+                        if (now) { healedBy = name; break }
                     }
-                    tab("tasks"); SystemClock.sleep(800); tab("home")
-                    showCard(card.getString("title"))
-                    val back = soon(10_000) { has(want) }
-                    Log.i(TAG, "round=$round card=$command reshown found=$back ${web()}")
+                    Log.i(TAG, "round=$round card=$command healedBy=$healedBy")
+                    if (healedBy != null) webTree()
                 }
             }
         }
         Log.i(TAG, "misses=$misses of ${rounds * commands.size}")
-    }
-
-    /** Diagnostic only: finds Chromium's Java-side node cache behind each WebView's provider and empties it. */
-    private fun clearChromiumCache(): String {
-        val said = StringBuilder()
-        instrumentation.runOnMainSync {
-            val activity = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
-                .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).firstOrNull() ?: return@runOnMainSync
-            fun views(v: android.view.View, out: MutableList<android.webkit.WebView>) {
-                if (v is android.webkit.WebView) out += v
-                if (v is android.view.ViewGroup) for (i in 0 until v.childCount) views(v.getChildAt(i), out)
-            }
-            val webs = mutableListOf<android.webkit.WebView>()
-            views(activity.window.decorView, webs)
-            for (web in webs) {
-                val provider = web.accessibilityNodeProvider
-                if (provider == null) { said.append("noProvider "); continue }
-                val seen = java.util.IdentityHashMap<Any, Boolean>()
-                fun search(o: Any?, depth: Int) {
-                    if (o == null || depth > 4 || seen.put(o, true) != null) return
-                    var c: Class<*>? = o.javaClass
-                    while (c != null && c != Any::class.java) {
-                        for (f in c.declaredFields) {
-                            if (java.lang.reflect.Modifier.isStatic(f.modifiers) || f.type.isPrimitive) continue
-                            runCatching {
-                                f.isAccessible = true
-                                val v = f.get(o)
-                                if (v is android.util.SparseArray<*>) { said.append("sparse(${c.name}.${f.name}=${v.size()}) "); v.clear() }
-                                else if (v != null && !v.javaClass.name.startsWith("java.") && !v.javaClass.name.startsWith("android.")) search(v, depth + 1)
-                            }
-                        }
-                        c = c.superclass
-                    }
-                }
-                search(provider, 0)
-            }
-        }
-        return said.toString()
     }
 
     /** Diagnostic only: the plain fields of Chromium's accessibility objects behind the first WebView's provider. */
@@ -183,7 +145,39 @@ class ProbeA11yJourney : TalkJourney() {
         walk(view, 0)
     }
 
+    /** Diagnostic only: the WebView on screen. Main thread only. */
+    private fun shownWeb(): android.webkit.WebView? {
+        val activity = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+            .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).firstOrNull() ?: return null
+        fun views(v: android.view.View, out: MutableList<android.webkit.WebView>) {
+            if (v is android.webkit.WebView) out += v
+            if (v is android.view.ViewGroup) for (i in 0 until v.childCount) views(v.getChildAt(i), out)
+        }
+        val webs = mutableListOf<android.webkit.WebView>()
+        views(activity.window.decorView, webs)
+        return webs.firstOrNull { it.isShown }
+    }
+
+    /** Diagnostic only: runs `script` in the shown card body's host page and returns its JSON answer. */
+    private fun js(script: String): String? {
+        val latch = java.util.concurrent.CountDownLatch(1)
+        var out: String? = null
+        instrumentation.runOnMainSync {
+            val web = shownWeb()
+            if (web == null) { out = "no-webview"; latch.countDown() } else web.evaluateJavascript(script) { out = it; latch.countDown() }
+        }
+        latch.await(5, java.util.concurrent.TimeUnit.SECONDS)
+        return out
+    }
+
     private companion object {
         const val TAG = "A11YPROBE"
+        const val PAGE_STATE = "JSON.stringify({ready: document.readyState, hidden: document.hidden, " +
+            "frames: document.querySelectorAll('iframe').length, " +
+            "frame: (() => { const f = document.querySelector('iframe'); return f ? f.style.height + ' ' + f.getBoundingClientRect().height : null })(), " +
+            "inner: innerWidth + 'x' + innerHeight})"
+        const val HOST_STYLE = "(() => { document.body.style.outline = document.body.style.outline ? '' : '1px solid transparent'; return document.body.style.outline })()"
+        const val FRAME_WIDTH = "(() => { const f = document.querySelector('iframe'); if (!f) return 'none'; " +
+            "f.style.width = 'calc(100% - 1px)'; setTimeout(() => { f.style.width = '' }, 400); return 'narrowed' })()"
     }
 }
