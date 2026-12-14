@@ -226,8 +226,9 @@ export type FrameMountSpec = {
   /** An unused key offered by the document; the mount checks focus before forwarding it. */
   onKey?: (press: import("@shared/keyboard").KeyPress) => void;
   /**
-   * Display only; undefined forgets the document's last report. `dictation`
-   * says focus rests on a text field the dictation key's words can go in.
+   * `typing` is display only, and undefined forgets the document's last
+   * report. `dictation`, true while focus rests on a text field the dictation
+   * key's words can go in, only offers a panel's frame to that key.
    */
   onTyping?: (typing: boolean | undefined, dictation?: boolean) => void;
   /**
