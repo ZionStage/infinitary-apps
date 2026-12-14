@@ -169,19 +169,29 @@ class CardsFormJourney : Journey() {
     }
 
     /**
-     * Finds what matches on the shown card, scrolling the card down and then up until it shows: UiAutomator reads only
-     * what is on the screen.
+     * Finds what matches on the shown card, scrolling the card until it shows inside the card's scroller: UiAutomator
+     * reads only what is on the screen. What lies above the scroller is scrolled down to first, the rest up from below.
      */
     private fun reveal(selector: BySelector, why: String, timeout: Long = 2_000): UiObject2 {
-        waitFor(selector, timeout)?.let { return it }
-        for (direction in listOf(Direction.DOWN, Direction.UP)) {
+        val top = runCatching { waitFor(selector, timeout)?.visibleBounds?.top }.getOrNull()
+        val above = top != null && top < (shownColumn()?.visibleBounds?.top ?: top)
+        for (direction in if (above) listOf(Direction.UP, Direction.DOWN) else listOf(Direction.DOWN, Direction.UP)) {
             for (step in 0 until 12) {
-                device.findObject(selector)?.let { return it }
+                inScroller(selector)?.let { return it }
                 if (!scrollCard(direction)) break
             }
         }
-        return requireVisible(selector, why, 2_000)
+        return inScroller(selector) ?: throw AssertionError("Never showed inside the card's scroller: $why\n${dump()}")
     }
+
+    /**
+     * What matches once it lies wholly inside the shown card's scroller. The card's bar covers what scrolls up under it,
+     * yet the body's page still reports its words there as on the screen, and a tap on them lands on the bar.
+     */
+    private fun inScroller(selector: BySelector): UiObject2? = runCatching {
+        val frame = shownColumn()?.visibleBounds ?: return@runCatching null
+        device.findObjects(selector).firstOrNull { it.visibleBounds.let { b -> b.top >= frame.top && b.bottom <= frame.bottom } }
+    }.getOrNull()
 
     /**
      * Drags the shown card one step in `direction`, answering false once nothing on it moved. The drag runs down the
