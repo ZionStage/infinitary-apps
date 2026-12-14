@@ -59,12 +59,6 @@ class CardsFormJourney : Journey() {
         val before = home("card-state", method = "GET")
         assertEquals("Nothing left the body before a press", 0, before.getInt("leaks"))
         eventually("The shown card is marked seen on the computer") { channels().contains("inf:cards:seen-update") }
-        reach(By.text("Try to leave the card"), "the body's leave button").click()
-        // A loaded body cannot navigate away or reach the loopback address; the form below still works.
-        reveal(By.text(BOUNDARY), "the boundary words after the leave press")
-        assertEquals("A press that tries to leave the card leaks nothing", 0, home("card-state", method = "GET").getInt("leaks"))
-        assertTrue("Nothing was chosen\n${dump()}", "inf:cards:act" !in channels())
-
         // The default choice waits for the required harbour.
         reach(By.res("card-action-choose"), "the default choice").click()
         seeText("Answer each required question first.")
@@ -117,6 +111,15 @@ class CardsFormJourney : Journey() {
         cardTitle(chart)
         chevron(next = false)
         cardTitle(choice)
+
+        // The leave press comes after the form: on Android a press that lands on it still swaps the body for Chromium's
+        // blocked page (INF-13181), which then stops answering and is removed. A loaded body cannot navigate away or reach
+        // the loopback address.
+        val acts = channels().count { it == "inf:cards:act" }
+        reach(By.text("Try to leave the card"), "the body's leave button").click()
+        reveal(By.text(BOUNDARY), "the boundary words after the leave press")
+        assertEquals("A press that tries to leave the card leaks nothing", 0, home("card-state", method = "GET").getInt("leaks"))
+        assertEquals("The leave press chose nothing\n${dump()}", acts, channels().count { it == "inf:cards:act" })
 
         reach(By.res("card-action-choose"), "the default choice").click()
         assertTrue("The chosen card left Home\n${dump()}", waitForGone(By.res(choiceCard)))
