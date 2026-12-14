@@ -120,6 +120,12 @@ const ALL_ON = {
   autoReview: { environment: [], allow: [], soft_deny: [], hard_deny: [] },
   updateChannel: "stable",
   runbooks: {},
+  // An unreadable address lets the crew's browser open no site (docs/managed-policy.md).
+  browserAllowedUrls: [],
+  browserBlockedUrls: [],
+  browserRequestHeaders: [],
+  disableBrowserDownloads: true,
+  disableBrowserHttpOverride: true,
 };
 
 /** The one address source of a policy. */
