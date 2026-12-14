@@ -42,8 +42,6 @@ class CardsFormJourney : Journey() {
         // on every card.
         val choiceCard = shownCard()?.resourceName ?: throw AssertionError("The choice has no frame of its own\n${dump()}")
         reveal(By.text(BOUNDARY), "the body's boundary words")
-        // Revealing the words can scroll the head, and its minus, off the card.
-        toTop()
 
         // The card's own controls keep Android's 48 dp touch area, as the iPhone's keep 44 points.
         val least = (48 * instrumentation.targetContext.resources.displayMetrics.density).toInt() - 1
@@ -61,6 +59,12 @@ class CardsFormJourney : Journey() {
         val before = home("card-state", method = "GET")
         assertEquals("Nothing left the body before a press", 0, before.getInt("leaks"))
         eventually("The shown card is marked seen on the computer") { channels().contains("inf:cards:seen-update") }
+        reach(By.text("Try to leave the card"), "the body's leave button").click()
+        // A loaded body cannot navigate away or reach the loopback address; the body stays, and the form below still works.
+        reveal(By.text(BOUNDARY), "the boundary words after the leave press")
+        assertEquals("A press that tries to leave the card leaks nothing", 0, home("card-state", method = "GET").getInt("leaks"))
+        assertTrue("Nothing was chosen\n${dump()}", "inf:cards:act" !in channels())
+
         // The default choice waits for the required harbour.
         reach(By.res("card-action-choose"), "the default choice").click()
         seeText("Answer each required question first.")
@@ -114,15 +118,6 @@ class CardsFormJourney : Journey() {
         chevron(next = false)
         cardTitle(choice)
 
-        // The leave press comes after the form: on Android a press that lands on it still swaps the body for Chromium's
-        // blocked page (INF-13181), which then stops answering and is removed. A loaded body cannot navigate away or reach
-        // the loopback address.
-        val acts = channels().count { it == "inf:cards:act" }
-        reach(By.text("Try to leave the card"), "the body's leave button").click()
-        reveal(By.text(BOUNDARY), "the boundary words after the leave press")
-        assertEquals("A press that tries to leave the card leaks nothing", 0, home("card-state", method = "GET").getInt("leaks"))
-        assertEquals("The leave press chose nothing\n${dump()}", acts, channels().count { it == "inf:cards:act" })
-
         reach(By.res("card-action-choose"), "the default choice").click()
         assertTrue("The chosen card left Home\n${dump()}", waitForGone(By.res(choiceCard)))
         val past = eventually("The computer recorded the choice") { home("card-state", method = "GET").optJSONObject("choice") }
@@ -175,26 +170,26 @@ class CardsFormJourney : Journey() {
 
     /**
      * Finds what matches on the shown card, scrolling the card down and then up until it lies inside the card's column.
-     * A body's nodes report bounds past the column's clip, over the pager and the message box, so a match found there
-     * is still hidden and a press on it lands on whatever is drawn over it.
+     * A body's nodes report bounds past the column's clip, under the card's bar, the pager and the message box, so a
+     * match found there is still hidden from the person.
      */
     private fun reveal(selector: BySelector, why: String, timeout: Long = 2_000): UiObject2 {
         waitFor(selector, timeout)
         for (direction in listOf(Direction.DOWN, Direction.UP)) {
             for (step in 0 until 12) {
-                onCard(selector, whole = true)?.let { return it }
+                onCard(selector)?.let { return it }
                 if (!scrollCard(direction)) break
             }
         }
-        return onCard(selector, whole = true) ?: throw AssertionError("Never showed inside the shown card: $why\n${dump()}")
+        return onCard(selector) ?: throw AssertionError("Never showed inside the shown card: $why\n${dump()}")
     }
 
-    /** The match on the shown card's column rather than a neighbour's edge beside it; with `whole`, only one inside the column. */
-    private fun onCard(selector: BySelector, whole: Boolean = false): UiObject2? = runCatching {
+    /** The match lying wholly inside the shown card's column, rather than on a neighbour's edge beside it or under its clip. */
+    private fun onCard(selector: BySelector): UiObject2? = runCatching {
         val column = shownColumn()?.visibleBounds ?: return null
         device.findObjects(selector).firstOrNull {
             val bounds = it.visibleBounds
-            bounds.centerX() in column.left..column.right && (!whole || bounds.top >= column.top && bounds.bottom <= column.bottom)
+            bounds.centerX() in column.left..column.right && bounds.top >= column.top && bounds.bottom <= column.bottom
         }
     }.getOrNull()
 
