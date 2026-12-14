@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { useShellStore } from "../../app/store";
-import { frameTyping } from "../../app/typingMarkState";
+import { frameTakesDictation } from "../../app/typingMarkState";
 import { type DictationField, offerDictationField } from "../../voice/dictationFields";
 import { controllerOf, giveFocusBack } from "./frameFocus";
 
@@ -22,7 +22,7 @@ export type FrameDictation = {
  * Offers the text field focus rests on in a frame to the dictation key
  * while the frame is on the page (docs/composer.md, "Where the words go"):
  * the frame takes a press of the key while it holds the window's focus and
- * its document says that focus is on a control that takes typing. The
+ * its document says that focus is on a text field the words can go in. The
  * frame's bridge holds the field while it records and places the words at
  * its caret; words its document had no field for land in the main message.
  */
@@ -31,7 +31,7 @@ export function useFrameDictation(frame: () => HTMLIFrameElement | null): FrameD
     () => ({
       element: () => {
         const own = frame();
-        return own && frameTyping(own) === true ? own : null;
+        return own && frameTakesDictation(own) ? own : null;
       },
       insert: (words) => {
         const own = frame();

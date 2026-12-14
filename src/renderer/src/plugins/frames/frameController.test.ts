@@ -116,6 +116,31 @@ describe("FrameController", () => {
     expect(spec.onAction).not.toHaveBeenCalled();
   });
 
+  // docs/composer.md, "Where the words go": a frame offers itself to the
+  // dictation key only while its document says a text field takes the words.
+  it("hands on whether the document's typing report says a text field takes dictation", () => {
+    const reports: [boolean | undefined, boolean | undefined][] = [];
+    const { controller } = harness({
+      onTyping: (typing, dictation) => reports.push([typing, dictation]),
+    });
+    controller.receive({ fm: 2, type: "ready", document: "panel" });
+    controller.receive({ fm: 2, type: "typing", document: "panel", typing: true, dictation: true });
+    controller.receive({
+      fm: 2,
+      type: "typing",
+      document: "panel",
+      typing: true,
+      dictation: false,
+    });
+    controller.receive({ fm: 2, type: "typing", document: "panel", typing: true });
+    expect(reports).toEqual([
+      [true, true],
+      [true, false],
+      [true, false],
+    ]);
+    controller.dispose();
+  });
+
   it("separates initialized drawing from birth, zero/provisional sizes and stale documents", () => {
     const onResize = vi.fn();
     const onDrawn = vi.fn();

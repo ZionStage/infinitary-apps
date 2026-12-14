@@ -5,37 +5,51 @@ import { DICTATION_SPACING } from "../dictation";
  * (docs/composer.md, "Where the words go"), spliced into
  * `FRAME_BRIDGE_SCRIPT` (./frameScript.ts) with a message listener of its own.
  *
- * The host's `dictating` holds the text field focus rests on while the key
- * records into it: read-only, so typing waits, and marked
- * `data-inf-dictating`, which the panel stylesheet dims; `on: false` gives
- * it back. The host's `dictate` places words at the caret of the field held,
- * or of the text field focus rests on once the recording is over, by the
+ * The typing report says beside its typing word whether focus rests on a
+ * text field these words can go in (`dictationOffered`), and the host
+ * offers the frame to the dictation key only then. The host's `dictating`
+ * holds that field while the key records into it: read-only, so typing
+ * waits, and marked `data-inf-dictating`, which the panel stylesheet dims;
+ * `on: false` gives it back. The host's `dictate` places words at the caret
+ * of the field the last recording held, even once focus moved on, by the
  * main message's spacing rule, puts the caret after them, and fires the
- * `input` a person's typing fires, so a body's own state hears the change.
- * It answers `dictated` with whether a field took them; the host gives words
- * no field took to the main message. An Escape in the held field abandons
- * the recording: the bridge keeps it from the body and posts
- * `dictation-escape`. None of this moves focus or presses anything.
+ * `input` a person's typing fires, so a body's own state hears the change;
+ * only a held field that left the page gives way to the text field focus
+ * rests on. It answers `dictated` with whether a field took them; the host
+ * gives words no field took to the main message. In the held field Escape
+ * abandons the recording and Enter sends nothing: the bridge keeps both from
+ * the body, and posts `dictation-escape` for Escape. None of this moves
+ * focus or presses anything.
  */
 export const FRAME_DICTATION_SCRIPT = `  var DICTATION_OPENING = new RegExp(${JSON.stringify(DICTATION_SPACING.opening)});
   var DICTATION_CLOSING = new RegExp(${JSON.stringify(DICTATION_SPACING.closing)});
   // The text controls whose caret a script can read and move.
   var DICTATION_INPUTS = /^(text|search|url|tel)$/;
-  var dictation = { field: null };
+  // The field the last recording held, where its words go; held while it records.
+  var dictation = { field: null, held: false };
   function dictationTakes(node) {
     if (!node || node.nodeType !== 1 || node.disabled || node.readOnly) return false;
     if (node.tagName === "TEXTAREA") return true;
     return node.tagName === "INPUT" && DICTATION_INPUTS.test(node.type);
   }
-  function dictationFieldInFocus() {
+  function dictationActive() {
     var active = document.activeElement;
     while (active && active.shadowRoot && active.shadowRoot.activeElement) active = active.shadowRoot.activeElement;
+    return active;
+  }
+  function dictationFieldInFocus() {
+    var active = dictationActive();
     return dictationTakes(active) ? active : null;
+  }
+  // The held field is read-only only by the bridge's own hold, so it still counts.
+  function dictationOffered() {
+    var active = dictationActive();
+    return (dictation.held && active === dictation.field) || dictationTakes(active);
   }
   function dictationRelease() {
     var field = dictation.field;
-    dictation.field = null;
-    if (!field) return;
+    if (!field || !dictation.held) return;
+    dictation.held = false;
     field.readOnly = false;
     field.removeAttribute("data-inf-dictating");
   }
@@ -43,8 +57,9 @@ export const FRAME_DICTATION_SCRIPT = `  var DICTATION_OPENING = new RegExp(${JS
     dictationRelease();
     if (!on) return;
     var field = dictationFieldInFocus();
-    if (!field) return;
     dictation.field = field;
+    if (!field) return;
+    dictation.held = true;
     field.readOnly = true;
     field.setAttribute("data-inf-dictating", "");
   }
@@ -72,13 +87,15 @@ export const FRAME_DICTATION_SCRIPT = `  var DICTATION_OPENING = new RegExp(${JS
     else if (data.type === "dictate" && typeof data.words === "string" && typeof data.seq === "number")
       post({ type: "dictated", seq: data.seq, placed: dictationPlace(data.words) });
   });
-  // Ahead of the body's own keys, so an Escape that abandons reaches nothing else.
+  // Ahead of the body's own keys, so an Escape that abandons, or an Enter
+  // that would send the words typed before the recording, reaches nothing else.
   listen.call(window, "keydown", function (event) {
-    var field = dictation.field;
-    if (!field || event.key !== "Escape" || !event.isTrusted || event.isComposing) return;
+    var field = dictation.held ? dictation.field : null;
+    if (!field || !event.isTrusted || event.isComposing) return;
+    if (event.key !== "Escape" && event.key !== "Enter") return;
     if (event.composedPath().indexOf(field) < 0) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    post({ type: "dictation-escape" });
+    if (event.key === "Escape") post({ type: "dictation-escape" });
   }, true);
 `;

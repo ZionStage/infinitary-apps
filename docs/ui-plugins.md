@@ -248,9 +248,9 @@ It spends it again when it sees that focus moved from one frame to another: it r
 Each frame's bridge says the same way when a press begins in its own window (`pressed`), which the window's page does not hear either: the window counts the captain's presses, and a card he pointed at takes focus once it appears only if he began none since (`docs/keyboard.md`, "Cards and frames").
 The key reminder hears it too, and a press inside a frame takes a shown reminder away (`docs/keyboard.md`, "The key reminder").
 A frame's script that sends `pressed` itself can only keep a card from taking focus or take a key reminder away.
-A frame reports `typing` on focus changes using the same typing-control test as its unused key offers.
+A frame reports `typing` on focus changes using the same typing-control test as its unused key offers, and beside it `dictation`: whether focus rests on a text field the dictation key's words can go in.
 The host reads it only from the focused frame's current document; no report counts as typing.
-This word changes only the **Continue writing** hint and whether a panel's frame offers its field to the dictation key (`docs/composer.md`, "Where the words go"), never focus, a command, a native press witness or permissions.
+`typing` changes only the **Continue writing** hint and `dictation` only whether a panel's frame offers itself to the dictation key (`docs/composer.md`, "Where the words go"), never focus, a command, a native press witness or permissions.
 A report that claims a text field where there is none only lets the key record: the bridge answers that no field took the words, and they go to the main message.
 A panel's pointing asks its frame to answer a ping before that card decides (`FrameController.heard`), so a `pressed` the frame's process sent late, just after the pointing, still counts.
 Where the pointer never crossed the page, a script may still take focus back in the task right after its frame lost it; for the activation's lifespan after focus left a frame for another, focus that lands back in it while no click or key of the captain's holds the page goes back to the frame the captain moved to (`giveFocusBack`).

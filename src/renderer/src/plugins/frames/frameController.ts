@@ -225,8 +225,11 @@ export type FrameMountSpec = {
   onExpand?: (index: number, state: string) => void;
   /** An unused key offered by the document; the mount checks focus before forwarding it. */
   onKey?: (press: import("@shared/keyboard").KeyPress) => void;
-  /** Display only; undefined forgets the document's last report. */
-  onTyping?: (typing: boolean | undefined) => void;
+  /**
+   * Display only; undefined forgets the document's last report. `dictation`
+   * says focus rests on a text field the dictation key's words can go in.
+   */
+  onTyping?: (typing: boolean | undefined, dictation?: boolean) => void;
   /**
    * An Escape in the text field the dictation key records into (docs/
    * composer.md, "Where the words go"): the bridge kept it from the body,
@@ -879,7 +882,8 @@ export class FrameController {
         if (message.document === this.documentId) this.spec.onKey?.(message.press);
         return;
       case "typing":
-        if (message.document === this.documentId) this.spec.onTyping?.(message.typing);
+        if (message.document === this.documentId)
+          this.spec.onTyping?.(message.typing, message.dictation === true);
         return;
       case "send":
         if (message.document === this.documentId) this.spec.onSend?.(message.press, message.asks);

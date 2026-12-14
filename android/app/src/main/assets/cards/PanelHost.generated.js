@@ -233455,7 +233455,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** A press began in the frame's own window. */
     object({ fm: fmMarker, type: literal("pressed"), document: string() }),
     object({ fm: fmMarker, type: literal("key"), document: string(), press: offeredKeySchema }),
-    object({ fm: fmMarker, type: literal("typing"), document: string(), typing: boolean() }),
+    /**
+     * Whether focus rests on a control that takes typing, and on a text field
+     * the dictation key's words can go in (docs/composer.md, "Where the words go").
+     */
+    object({
+      fm: fmMarker,
+      type: literal("typing"),
+      document: string(),
+      typing: boolean(),
+      dictation: boolean().optional()
+    }),
     /**
      * The send key heard in the frame, offered back after the body's handlers;
      * `asks` when it rested on a named question nothing used it on
@@ -233676,21 +233686,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var DICTATION_CLOSING = new RegExp(${JSON.stringify(DICTATION_SPACING.closing)});
   // The text controls whose caret a script can read and move.
   var DICTATION_INPUTS = /^(text|search|url|tel)$/;
-  var dictation = { field: null };
+  // The field the last recording held, where its words go; held while it records.
+  var dictation = { field: null, held: false };
   function dictationTakes(node) {
     if (!node || node.nodeType !== 1 || node.disabled || node.readOnly) return false;
     if (node.tagName === "TEXTAREA") return true;
     return node.tagName === "INPUT" && DICTATION_INPUTS.test(node.type);
   }
-  function dictationFieldInFocus() {
+  function dictationActive() {
     var active = document.activeElement;
     while (active && active.shadowRoot && active.shadowRoot.activeElement) active = active.shadowRoot.activeElement;
+    return active;
+  }
+  function dictationFieldInFocus() {
+    var active = dictationActive();
     return dictationTakes(active) ? active : null;
+  }
+  // The held field is read-only only by the bridge's own hold, so it still counts.
+  function dictationOffered() {
+    var active = dictationActive();
+    return (dictation.held && active === dictation.field) || dictationTakes(active);
   }
   function dictationRelease() {
     var field = dictation.field;
-    dictation.field = null;
-    if (!field) return;
+    if (!field || !dictation.held) return;
+    dictation.held = false;
     field.readOnly = false;
     field.removeAttribute("data-inf-dictating");
   }
@@ -233698,8 +233718,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     dictationRelease();
     if (!on) return;
     var field = dictationFieldInFocus();
-    if (!field) return;
     dictation.field = field;
+    if (!field) return;
+    dictation.held = true;
     field.readOnly = true;
     field.setAttribute("data-inf-dictating", "");
   }
@@ -233727,14 +233748,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     else if (data.type === "dictate" && typeof data.words === "string" && typeof data.seq === "number")
       post({ type: "dictated", seq: data.seq, placed: dictationPlace(data.words) });
   });
-  // Ahead of the body's own keys, so an Escape that abandons reaches nothing else.
+  // Ahead of the body's own keys, so an Escape that abandons, or an Enter
+  // that would send the words typed before the recording, reaches nothing else.
   listen.call(window, "keydown", function (event) {
-    var field = dictation.field;
-    if (!field || event.key !== "Escape" || !event.isTrusted || event.isComposing) return;
+    var field = dictation.held ? dictation.field : null;
+    if (!field || !event.isTrusted || event.isComposing) return;
+    if (event.key !== "Escape" && event.key !== "Enter") return;
     if (event.composedPath().indexOf(field) < 0) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    post({ type: "dictation-escape" });
+    if (event.key === "Escape") post({ type: "dictation-escape" });
   }, true);
 `;
   const FRAME_EXPAND_SCRIPT = `  var expandable = function () { return Array.prototype.slice.call(document.querySelectorAll("[data-inf-expand]")); };
@@ -237430,7 +237453,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     return node && node.nodeType === 1 && (node.isContentEditable || node.matches(${JSON.stringify(TYPING_CONTROL_SELECTOR)}));
   }
   window.addEventListener("focusin", function (event) {
-    post({ type: "typing", typing: event.composedPath().some(typingControl) });
+    post({ type: "typing", typing: event.composedPath().some(typingControl), dictation: dictationOffered() });
   }, true);
   function reportTypingFocus() {
     if (!document.hasFocus()) return;
@@ -237438,7 +237461,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     while (active && active.shadowRoot && active.shadowRoot.activeElement) active = active.shadowRoot.activeElement;
     var typing = !active;
     for (var node = active; node && !typing; node = node.parentNode || node.host) typing = !!typingControl(node);
-    post({ type: "typing", typing: typing });
+    post({ type: "typing", typing: typing, dictation: dictationOffered() });
   }
   window.addEventListener("focusout", function () {
     // Null relatedTarget also occurs when an editing control is blurred into the body.
@@ -237488,7 +237511,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-n/m5rsN/Q3ngcsYRLsa3oeOq9NBcpP97hP4T3vapvQg=";
+  const FRAME_BRIDGE_SHA256 = "sha256-X5jqO4wNzHRTqf1hGNWu4PDoKdjJnANM1vin/Zgz314=";
   const APP_FRAME_SCHEME = "app-frame";
   const FILE_VIEW_KEYS = [
     "Escape",
@@ -248939,7 +248962,8 @@ ${FRAME_KEYBOARD_SCRIPT}
           if (message.document === this.documentId) this.spec.onKey?.(message.press);
           return;
         case "typing":
-          if (message.document === this.documentId) this.spec.onTyping?.(message.typing);
+          if (message.document === this.documentId)
+            this.spec.onTyping?.(message.typing, message.dictation === true);
           return;
         case "send":
           if (message.document === this.documentId) this.spec.onSend?.(message.press, message.asks);

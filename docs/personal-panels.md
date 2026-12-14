@@ -60,8 +60,8 @@ A key the field's own `onKeyDown` prevented sends nothing, and a field with no `
 ### Fields that take dictation
 
 A text field in a panel in the rail takes the dictation key's words: with focus in it, a hold or a tap records into it as into the main message (`docs/composer.md`, "Where the words go").
-While it records, the field is read-only and dimmed and the mark row draws under the panel; Esc abandons the recording and keeps the field's words.
-The words land at the field's caret and fire the `input` event typing fires, so an `Input` or `TextArea` whose value the panel keeps in its state hears them with no code of the panel's own.
+While it records, the field is read-only and dimmed and the mark row draws under the panel; Esc abandons the recording and keeps the field's words, and Enter sends nothing.
+The words land at that field's caret, even once focus moved on, and fire the `input` event typing fires, so an `Input` or `TextArea` whose value the panel keeps in its state hears them with no code of the panel's own.
 A card a panel opens does not offer its fields.
 
 The app's own Tasks and Activity panels are folders built on exactly this library and API (`src/panels/now/`, `src/panels/activity/`; `docs/ui-plugins.md`, "The app's own panels are ordinary folders"), so either is a working example of a panel that lists tasks or lines.

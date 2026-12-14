@@ -204,14 +204,14 @@ export function useFrameController(
         },
         onAsking: (asking) => specRef.current.onAsking?.(asking),
         onDictationEscape: () => specRef.current.onDictationEscape?.(),
-        onTyping: (typing) => {
+        onTyping: (typing, dictation) => {
           if (typing === undefined) forgetTyping();
           else {
             const frame = frameRef.current;
             if (!frame) return;
             if (frame !== reportFrame) forgetTyping();
             reportFrame = frame;
-            reportFrameTyping(frame, typing);
+            reportFrameTyping(frame, typing, dictation === true);
           }
         },
         onAction: (id, value) =>

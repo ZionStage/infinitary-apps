@@ -11,10 +11,11 @@ import { panelStylesheet } from "../../src/renderer/src/plugins/frames/frameStyl
  * real panel stylesheet in a sandboxed frame as the window draws it; the test
  * plays the host the way FrameController does. While the key records, the
  * field focus rests on keeps its words on screen, read-only and dimmed; the
- * words land at its caret by the main message's spacing rule and the body
- * hears them as typing; a document with no text field in focus says it
- * placed nothing; an Escape in the field abandons the recording and reaches
- * nothing in the body.
+ * words land at its caret by the main message's spacing rule, even once focus
+ * moved on, and the body hears them as typing; the frame says a text field
+ * takes the words only while focus rests on one, and a document with no text
+ * field in focus places nothing; Escape and Enter in the field reach nothing
+ * in the body, and Escape abandons the recording.
  */
 
 const FRAME = "ideas-panel";
@@ -23,19 +24,29 @@ const TITLE = "Ideas";
 const BODY = `
   <input id="idea" type="text" aria-label="Idea">
   <input id="kept" type="text" aria-label="Kept idea" readonly value="Compost">
+  <input id="secret" type="password" aria-label="Secret">
+  <select id="kind" aria-label="Kind"><option>Garden</option><option>Kitchen</option></select>
   <button id="add" type="button">Add</button>`;
 
-/** The body's own script: what its field's input events said, and the Escapes it heard. */
-const SCRIPT = `window.heard = { inputs: [], escapes: 0 };
+/** The body's own script: what its field's input events said, and the Escapes and Enters it heard. */
+const SCRIPT = `window.heard = { inputs: [], escapes: 0, enters: 0 };
 document.getElementById("idea").addEventListener("input", function (event) {
   window.heard.inputs.push(event.target.value);
 });
 document.addEventListener("keydown", function (event) {
   if (event.key === "Escape") window.heard.escapes += 1;
+  if (event.key === "Enter") window.heard.enters += 1;
 });`;
 
-type Heard = { type: string; seq?: number; placed?: boolean; token?: number };
-type BodyHeard = { inputs: string[]; escapes: number };
+type Heard = {
+  type: string;
+  seq?: number;
+  placed?: boolean;
+  token?: number;
+  typing?: boolean;
+  dictation?: boolean;
+};
+type BodyHeard = { inputs: string[]; escapes: number; enters: number };
 type Field = {
   value: string;
   caret: number | null;
@@ -150,7 +161,7 @@ test("the words land at the field's caret by the main message's spacing while it
   await caughtUp(heard, post);
   expect(await field("idea")).toMatchObject({ readOnly: false, dictating: false, opacity: "1" });
 
-  // Once the recording is over, the words come back to the field focus rests on.
+  // Words that come back once the recording is over land at the field's caret as it is then.
   await caretAt("Plant a garden on the roses".length);
   await userEvent.keyboard(".");
   await caretAt("Plant a garden on the roses".length);
@@ -180,6 +191,63 @@ test("a document with no text field in focus, or only one the body made read-onl
   expect(await field("idea")).toMatchObject({ value: "", dictating: false });
 });
 
+test("the words come back to the field the recording held, even once focus moved on", async () => {
+  const { heard, post } = await mounted();
+  await commands.clickInFrame(TITLE, "#idea", { x: 0.5, y: 0.5 });
+  await userEvent.keyboard("Plant");
+  post({ type: "dictating", on: true });
+  post({ type: "dictating", on: false });
+  await caughtUp(heard, post);
+  await commands.clickInFrame(TITLE, "#add", { x: 0.5, y: 0.5 });
+
+  post({ type: "dictate", seq: 1, words: "a garden on the roof" });
+  expect(await dictated(heard, 1)).toBe(true);
+  expect((await field("idea")).value).toBe("Plant a garden on the roof ");
+  expect((await bodyHeard()).inputs.at(-1)).toBe("Plant a garden on the roof ");
+  expect(await inFrame(() => document.activeElement?.id, null)).toBe("add");
+});
+
+test("the frame says a text field takes the words only while focus rests on one, the field it holds included", async () => {
+  const { heard, post } = await mounted();
+  /** The frame's newest typing report once focus rests on the control. */
+  const reportOn = async (id: string) => {
+    const before = heard.length;
+    await commands.clickInFrame(TITLE, `#${id}`, { x: 0.5, y: 0.5 });
+    await expect
+      .poll(() => heard.slice(before).some((message) => message.type === "typing"))
+      .toBe(true);
+    const report = heard.filter((message) => message.type === "typing").at(-1);
+    return { typing: report?.typing, dictation: report?.dictation };
+  };
+
+  expect(await reportOn("idea")).toEqual({ typing: true, dictation: true });
+  expect(await reportOn("secret")).toEqual({ typing: true, dictation: false });
+  expect(await reportOn("kind")).toEqual({ typing: true, dictation: false });
+  expect(await reportOn("kept")).toEqual({ typing: true, dictation: false });
+  expect(await reportOn("add")).toEqual({ typing: false, dictation: false });
+
+  // The field read-only only by the bridge's own hold still takes the next press.
+  await commands.clickInFrame(TITLE, "#idea", { x: 0.5, y: 0.5 });
+  post({ type: "dictating", on: true });
+  await caughtUp(heard, post);
+  await reportOn("add");
+  expect(await reportOn("idea")).toEqual({ typing: true, dictation: true });
+  post({ type: "dictating", on: false });
+
+  await commands.clickInFrame(TITLE, "#secret", { x: 0.5, y: 0.5 });
+  await userEvent.keyboard("hunter");
+  post({ type: "dictating", on: true });
+  post({ type: "dictate", seq: 1, words: "a garden on the roof" });
+  expect(await dictated(heard, 1)).toBe(false);
+  post({ type: "dictating", on: false });
+  await caughtUp(heard, post);
+  expect(await field("secret")).toMatchObject({
+    value: "hunter",
+    readOnly: false,
+    dictating: false,
+  });
+});
+
 test("an Escape in the field that records goes to the host alone, and to the body once it stopped", async () => {
   const { heard, post } = await mounted();
   await commands.clickInFrame(TITLE, "#idea", { x: 0.5, y: 0.5 });
@@ -204,4 +272,25 @@ test("an Escape in the field that records goes to the host alone, and to the bod
   await userEvent.keyboard("{Escape}");
   await expect.poll(async () => (await bodyHeard()).escapes).toBe(2);
   expect(heard.filter((message) => message.type === "dictation-escape")).toHaveLength(1);
+});
+
+test("Enter in the field that records sends nothing, and reaches the body once it stopped", async () => {
+  const { heard, post } = await mounted();
+  await commands.clickInFrame(TITLE, "#idea", { x: 0.5, y: 0.5 });
+  await userEvent.keyboard("Plant");
+  post({ type: "dictating", on: true });
+  await caughtUp(heard, post);
+
+  await userEvent.keyboard("{Enter}");
+  await userEvent.keyboard("{Meta>}{Enter}{/Meta}");
+  await userEvent.keyboard("{Control>}{Enter}{/Control}");
+  await caughtUp(heard, post);
+  expect((await bodyHeard()).enters).toBe(0);
+  expect(heard.filter((message) => message.type === "dictation-escape")).toHaveLength(0);
+  expect((await field("idea")).value).toBe("Plant");
+
+  post({ type: "dictating", on: false });
+  await caughtUp(heard, post);
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(async () => (await bodyHeard()).enters).toBe(1);
 });

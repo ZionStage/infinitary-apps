@@ -7,32 +7,37 @@ import { useKeyReminders } from "./keyReminderState";
 import { typingTarget } from "./notTypingKeys";
 import { useShellStore } from "./store";
 
-let report: { frame: HTMLIFrameElement; typing: boolean } | undefined;
+let report: { frame: HTMLIFrameElement; typing: boolean; dictation: boolean } | undefined;
 const changes = new EventTarget();
 const publish = () => changes.dispatchEvent(new Event("change"));
 
 /**
- * The mount already checked source and document. The word shows the
- * Continue writing hint and offers the frame to the dictation key
- * (`frameTyping`); it cannot affect keyboard routing.
+ * The mount already checked source and document. The typing word shows the
+ * Continue writing hint, and `dictation` offers the frame to the dictation
+ * key (`frameTakesDictation`); neither can affect keyboard routing.
  */
-export function reportFrameTyping(frame: HTMLIFrameElement, typing: boolean | undefined): void {
+export function reportFrameTyping(
+  frame: HTMLIFrameElement,
+  typing: boolean | undefined,
+  dictation = false,
+): void {
   if (typing === undefined) {
     if (report?.frame !== frame) return;
     report = undefined;
   } else {
     if (frame !== document.activeElement || !document.hasFocus()) return;
-    report = { frame, typing };
+    report = { frame, typing, dictation };
   }
   publish();
 }
 
 /**
- * Whether `frame`, holding focus now, last said focus in it rests on a
- * control that takes typing: undefined when it said nothing since focus came.
+ * Whether `frame`, holding focus now, last said focus in it rests on a text
+ * field the dictation key's words can go in: false when it said nothing
+ * since focus came.
  */
-export function frameTyping(frame: HTMLIFrameElement): boolean | undefined {
-  return report?.frame === frame ? report.typing : undefined;
+export function frameTakesDictation(frame: HTMLIFrameElement): boolean {
+  return report?.frame === frame && report.dictation;
 }
 
 export function shouldShowTypingMark(state: {

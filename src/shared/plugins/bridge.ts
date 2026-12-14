@@ -552,7 +552,17 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
   /** A press began in the frame's own window. */
   z.object({ fm: fmMarker, type: z.literal("pressed"), document: z.string() }),
   z.object({ fm: fmMarker, type: z.literal("key"), document: z.string(), press: offeredKeySchema }),
-  z.object({ fm: fmMarker, type: z.literal("typing"), document: z.string(), typing: z.boolean() }),
+  /**
+   * Whether focus rests on a control that takes typing, and on a text field
+   * the dictation key's words can go in (docs/composer.md, "Where the words go").
+   */
+  z.object({
+    fm: fmMarker,
+    type: z.literal("typing"),
+    document: z.string(),
+    typing: z.boolean(),
+    dictation: z.boolean().optional(),
+  }),
   /**
    * The send key heard in the frame, offered back after the body's handlers;
    * `asks` when it rested on a named question nothing used it on

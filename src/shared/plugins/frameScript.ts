@@ -922,7 +922,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     return node && node.nodeType === 1 && (node.isContentEditable || node.matches(${JSON.stringify(TYPING_CONTROL_SELECTOR)}));
   }
   window.addEventListener("focusin", function (event) {
-    post({ type: "typing", typing: event.composedPath().some(typingControl) });
+    post({ type: "typing", typing: event.composedPath().some(typingControl), dictation: dictationOffered() });
   }, true);
   function reportTypingFocus() {
     if (!document.hasFocus()) return;
@@ -930,7 +930,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     while (active && active.shadowRoot && active.shadowRoot.activeElement) active = active.shadowRoot.activeElement;
     var typing = !active;
     for (var node = active; node && !typing; node = node.parentNode || node.host) typing = !!typingControl(node);
-    post({ type: "typing", typing: typing });
+    post({ type: "typing", typing: typing, dictation: dictationOffered() });
   }
   window.addEventListener("focusout", function () {
     // Null relatedTarget also occurs when an editing control is blurred into the body.
@@ -986,4 +986,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-n/m5rsN/Q3ngcsYRLsa3oeOq9NBcpP97hP4T3vapvQg=";
+export const FRAME_BRIDGE_SHA256 = "sha256-X5jqO4wNzHRTqf1hGNWu4PDoKdjJnANM1vin/Zgz314=";

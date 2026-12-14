@@ -408,7 +408,7 @@ Abandoning a recording, or a newer one replacing it, drops its pieces still comi
 
 The dictation key records into the field that has focus when it goes down: the main message, a card's reply, a note's comment, the crewmate's message box or a text field in a person's own panel.
 With focus anywhere else, such as on a card, a button or the empty stage, it records into the main message as it always did.
-The other three offer themselves while they are on the page (`useDictationField`, `src/renderer/src/app/dictationField.ts`, over the registry in `src/renderer/src/voice/dictationFields.ts`), and the press takes the one whose element has focus.
+A card's reply, a note's comment and the crewmate's message box offer themselves while they are on the page (`useDictationField`, `src/renderer/src/app/dictationField.ts`, over the registry in `src/renderer/src/voice/dictationFields.ts`), and the press takes the one whose element has focus.
 The voice store keeps that field as `voiceField`, an opaque handle, and names none of them; null is the main message.
 The words go in at that field's caret with the same `insertVoiceTranscript` spacing, the field keeps focus and the caret goes after them.
 While it records, that field keeps its draft read-only and dimmed, and a mark row under it draws abandon · waveform · accept, with no submit (`DictationMark`, `src/renderer/src/design/voice/VoiceInput.tsx`); "transcribing what you said" takes that row while the words come back.
@@ -417,13 +417,13 @@ Enter in a field that records sends nothing, and Esc there abandons the recordin
 A field that leaves the page before its words come back hands the recording, its words and its lines to the main message, so nothing said is lost.
 Each field keeps its own limit: dictated words are never cut, and a field past its limit says so and sends nothing until trimmed ("The card reply row"; `docs/card-threads.md`, "Pointing at a card"; `docs/task-card-tabs.md`, "Typing").
 The other fields still stop every other key at the field: the dictation key is the one key that passes.
-A panel in the rail offers its frame while the frame's typing report says focus rests in a text field there (`useFrameDictation`, `src/renderer/src/plugins/frames/frameDictation.ts`).
+A panel in the rail offers its frame while the frame's typing report says focus rests on a text field its bridge writes into (`dictation`; `useFrameDictation`, `src/renderer/src/plugins/frames/frameDictation.ts`): a text, search, URL or phone input or a text area that is neither read-only nor disabled.
 The page hears no key while a frame holds focus, so the main process tells it the dictation key's presses there (`inf:keyboard:frame-dictation`; `docs/keyboard.md`, "Who runs a window command"), and the keys still reach the frame.
-The frame's bridge holds the text field focus rests on read-only and marked `data-inf-dictating`, which the panel stylesheet dims, and gives it back when the recording ends (`FRAME_DICTATION_SCRIPT`, `src/shared/plugins/frameDictationScript.ts`).
-It takes a text, search, URL or phone input or a text area that is neither read-only nor disabled, places the words at its caret by the same spacing and fires the `input` event typing fires, so the panel's own state hears them.
-The mark row and the lines draw under the panel's frame, and an Esc in the field abandons the recording before the panel's own script hears it.
-Words no field in the frame takes, as when the field left before they came back, go to the main message.
-With focus on anything else in a frame, such as a panel's button or a card's body, the key records nothing.
+The frame's bridge holds that field read-only and marked `data-inf-dictating`, which the panel stylesheet dims, and gives it back when the recording ends (`FRAME_DICTATION_SCRIPT`, `src/shared/plugins/frameDictationScript.ts`).
+The words go to the field the recording held, even once focus moved on: at its caret by the same spacing, with the `input` event typing fires, so the panel's own state hears them.
+The mark row and the lines draw under the panel's frame; in the field that records, Esc abandons the recording and Enter sends nothing, before the panel's own script hears either.
+Words no field in the frame takes, as when the field left before they came back and focus rests on no other, go to the main message.
+With focus on anything else in a frame, such as a panel's button, a select, a password field or a card's body, the key records nothing.
 Under control of a task's browser with focus on its page, the keys the page takes stay the page's: right ⌥ and right ⌃ go to the page and record nothing (`TaskBrowserView.tsx`, `docs/task-browser.md`).
 A right ⌘ press there stays the app's, as every ⌘ shortcut does, and records into the main message.
 
