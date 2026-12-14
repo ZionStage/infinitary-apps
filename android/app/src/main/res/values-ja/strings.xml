@@ -5778,7 +5778,14 @@
     <string name="settingsGeneralDictationDescription">キーを押すか押し続けると、入力する代わりに話せます。文字起こしは %1$s で行われます。オフにすると、キーとマイクはほかのアプリが使えます。</string>
     <string name="settingsGeneralDictationKey">音声入力のキー</string>
     <string name="settingsGeneralDictationPicking">%1$s を押して、音声入力で押し続けるキーにします。Esc で %2$s のままにします。</string>
+    <string name="settingsGeneralDictationReplace">聞き違いに近い語を書き直す</string>
+    <string name="settingsGeneralDictationReplaceDescription">文字起こしのあと、登録した語に近い音の語を、登録どおりの表記にします。意図しない語が変わることもあります。</string>
     <string name="settingsGeneralDictationRight">右</string>
+    <string name="settingsGeneralDictationWords">よく使う語</string>
+    <string name="settingsGeneralDictationWordsDescription">音声入力で指定どおりに表記してほしい名前や用語を、1行に1つずつ入力します。短いリストほどうまく働きます。</string>
+    <plurals name="settingsGeneralDictationWordsTooLong">
+        <item quantity="other">リストが長すぎます。使われるのは最初の%1$s語だけです。</item>
+    </plurals>
     <string name="settingsGeneralFirstMateModel">一等航海士のモデル</string>
     <string name="settingsGeneralFirstMateModelAccount">一等航海士のモデルとアカウント</string>
     <string name="settingsGeneralHeading">一般</string>

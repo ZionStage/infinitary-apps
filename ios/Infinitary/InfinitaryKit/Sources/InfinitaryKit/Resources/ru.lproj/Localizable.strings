@@ -5160,7 +5160,11 @@
 "settingsGeneralDictationDescription" = "Нажмите или удерживайте клавишу, чтобы говорить вместо набора текста; речь распознаёт %1$@. Если выключено, клавиша и микрофон остаются другим приложениям.";
 "settingsGeneralDictationKey" = "Клавиша диктовки";
 "settingsGeneralDictationPicking" = "Нажмите %1$@ — эту клавишу вы будете удерживать для диктовки. Esc оставит %2$@.";
+"settingsGeneralDictationReplace" = "Исправлять похожие слова";
+"settingsGeneralDictationReplaceDescription" = "После распознавания слова, похожие по звучанию на ваши, записываются по-вашему. Может измениться и слово, которое вы не имели в виду.";
 "settingsGeneralDictationRight" = "правый";
+"settingsGeneralDictationWords" = "Ваши слова";
+"settingsGeneralDictationWordsDescription" = "Имена и термины, которые диктовка должна писать по-вашему, по одному в строке. Короткий список работает лучше.";
 "settingsGeneralFirstMateModel" = "Модель старпома";
 "settingsGeneralFirstMateModelAccount" = "Модель и аккаунт старпома";
 "settingsGeneralHeading" = "Основные";

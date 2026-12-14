@@ -50,7 +50,7 @@ it("finds a row by the extra words its title lacks, naming its section", () => {
     },
   ]);
   expect(items("spending")).toEqual(["cost-limit"]);
-  expect(items("voice")).toEqual(["dictation"]);
+  expect(items("voice")).toEqual(["dictation", "dictation-words", "dictation-replace"]);
   expect(items("quantum")).toEqual([]);
 });
 

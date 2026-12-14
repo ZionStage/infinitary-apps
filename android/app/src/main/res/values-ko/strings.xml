@@ -5778,7 +5778,14 @@
     <string name="settingsGeneralDictationDescription">타이핑 대신 말하려면 키를 누르거나 누르고 있으세요. 받아쓰기는 %1$s에서 처리돼요. 끄면 키와 마이크를 다른 앱이 쓸 수 있어요.</string>
     <string name="settingsGeneralDictationKey">받아쓰기 키</string>
     <string name="settingsGeneralDictationPicking">받아쓰기 때 누르고 있을 키로 %1$s 중 하나를 누르세요. Esc를 누르면 %2$s 키를 그대로 써요.</string>
+    <string name="settingsGeneralDictationReplace">비슷하게 들린 단어 고쳐 쓰기</string>
+    <string name="settingsGeneralDictationReplaceDescription">받아쓴 뒤에 내 단어와 비슷하게 들린 단어를 내가 적은 대로 바꿔 써요. 의도하지 않은 단어가 바뀔 수도 있어요.</string>
     <string name="settingsGeneralDictationRight">오른쪽</string>
+    <string name="settingsGeneralDictationWords">내 단어</string>
+    <string name="settingsGeneralDictationWordsDescription">받아쓰기가 내 방식대로 적어야 하는 이름과 용어를 한 줄에 하나씩 적으세요. 목록이 짧을수록 잘 작동해요.</string>
+    <plurals name="settingsGeneralDictationWordsTooLong">
+        <item quantity="other">목록이 너무 길어요. 처음 %1$s개 단어만 써요.</item>
+    </plurals>
     <string name="settingsGeneralFirstMateModel">일등항해사 모델</string>
     <string name="settingsGeneralFirstMateModelAccount">일등항해사 모델과 계정</string>
     <string name="settingsGeneralHeading">일반</string>

@@ -6188,7 +6188,16 @@
     <string name="settingsGeneralDictationDescription">Presiona o mantén la tecla para hablar en lugar de escribir; se transcribe en %1$s. Desactivado deja la tecla y el micrófono a otras apps.</string>
     <string name="settingsGeneralDictationKey">Tecla de dictado</string>
     <string name="settingsGeneralDictationPicking">Presiona %1$s para elegir la tecla que mantendrás para dictar. Esc conserva %2$s.</string>
+    <string name="settingsGeneralDictationReplace">Reescribir palabras parecidas</string>
+    <string name="settingsGeneralDictationReplaceDescription">Tras transcribir, las palabras que suenan parecidas a las tuyas se escriben a tu manera. También puede cambiar una palabra que no querías cambiar.</string>
     <string name="settingsGeneralDictationRight">derecha</string>
+    <string name="settingsGeneralDictationWords">Tus palabras</string>
+    <string name="settingsGeneralDictationWordsDescription">Nombres y términos que el dictado debe escribir a tu manera, uno por línea. Una lista corta funciona mejor.</string>
+    <plurals name="settingsGeneralDictationWordsTooLong">
+        <item quantity="one">La lista es demasiado larga. Solo se usa la primera %1$s palabra.</item>
+        <item quantity="many">La lista es demasiado larga. Solo se usan las primeras %1$s palabras.</item>
+        <item quantity="other">La lista es demasiado larga. Solo se usan las primeras %1$s palabras.</item>
+    </plurals>
     <string name="settingsGeneralFirstMateModel">Modelo del primer oficial</string>
     <string name="settingsGeneralFirstMateModelAccount">Modelo y cuenta del primer oficial</string>
     <string name="settingsGeneralHeading">General</string>

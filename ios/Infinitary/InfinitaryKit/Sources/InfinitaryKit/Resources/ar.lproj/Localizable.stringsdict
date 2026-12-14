@@ -4923,6 +4923,30 @@
       <string>%1$ld حاسوب</string>
     </dict>
   </dict>
+  <key>settingsGeneralDictationWordsTooLong</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>القائمة طويلة جدًا. عدد الكلمات المستخدمة من أولها: %1$ld.</string>
+      <key>one</key>
+      <string>القائمة طويلة جدًا. عدد الكلمات المستخدمة من أولها: %1$ld.</string>
+      <key>two</key>
+      <string>القائمة طويلة جدًا. عدد الكلمات المستخدمة من أولها: %1$ld.</string>
+      <key>few</key>
+      <string>القائمة طويلة جدًا. عدد الكلمات المستخدمة من أولها: %1$ld.</string>
+      <key>many</key>
+      <string>القائمة طويلة جدًا. عدد الكلمات المستخدمة من أولها: %1$ld.</string>
+      <key>other</key>
+      <string>القائمة طويلة جدًا. عدد الكلمات المستخدمة من أولها: %1$ld.</string>
+    </dict>
+  </dict>
   <key>settingsGeneralKeptFilesHeld</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

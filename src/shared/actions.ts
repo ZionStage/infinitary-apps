@@ -1136,6 +1136,8 @@ const actionLines = {
       {
         enabled: (v.enabled as boolean | undefined) ?? (c as DictationSettings).enabled,
         key: (v.key as DictationKey | undefined) ?? (c as DictationSettings).key,
+        words: (c as DictationSettings).words,
+        replace: (c as DictationSettings).replace,
       },
     ],
     readValue: (c) => ({

@@ -2873,6 +2873,20 @@
       <string>컴퓨터 %1$ld대</string>
     </dict>
   </dict>
+  <key>settingsGeneralDictationWordsTooLong</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>목록이 너무 길어요. 처음 %1$ld개 단어만 써요.</string>
+    </dict>
+  </dict>
   <key>settingsGeneralKeptFilesHeld</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

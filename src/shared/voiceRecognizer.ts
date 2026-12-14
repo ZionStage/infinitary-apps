@@ -11,6 +11,7 @@
  */
 
 import type { RecognizerPlace } from "./voice";
+import { NO_VOCABULARY, priorText, respell, type Vocabulary } from "./wordList";
 
 /** The model's id, and its folder under the models directory. */
 export const WHISPER_MODEL_ID = "whisper-large-v3-turbo";
@@ -36,7 +37,7 @@ export const WHISPER_TRANSCRIBE_OPTIONS = {
 
 /**
  * A transcription's options: the settings above, and the prompt that names
- * the language the recording is decoded in (`languagePrompt`).
+ * the language the recording is decoded in (`hear`).
  */
 export type WhisperTranscribeOptions = typeof WHISPER_TRANSCRIBE_OPTIONS & {
   decoder_input_ids?: number[];
@@ -88,7 +89,7 @@ export type SpeechAbilityResponse = { id: number; type: "ability"; providers: st
 
 export type RecognizerRequest =
   | { id: number; type: "init" }
-  | { id: number; type: "transcribe"; audio: Float32Array };
+  | ({ id: number; type: "transcribe"; audio: Float32Array } & Vocabulary);
 
 /** Messages a recognizer sends back, keyed to the matching request. */
 export type RecognizerResponse =
@@ -100,6 +101,8 @@ export type RecognizerResponse =
 export type WhisperTokens = {
   /** <|startoftranscript|>. */
   decoder_start_token_id: number;
+  /** <|startofprev|>: the tokens after it are read as what was said before the recording. */
+  prev_sot_token_id?: number;
   /** One token per language Whisper knows, such as `<|zh|>`; none on an English-only model. */
   lang_to_id?: Record<string, number>;
   task_to_id?: Record<string, number>;
@@ -114,6 +117,7 @@ export type NextTokenScores = { [row: number]: { data: Float32Array } | undefine
  */
 export type Transcriber = {
   (audio: Float32Array, options: WhisperTranscribeOptions): Promise<unknown>;
+  tokenizer: { encode: (text: string, options: { add_special_tokens: false }) => number[] };
   /** Log-mel features of up to one 30 s window, as the model reads them. */
   processor: (audio: Float32Array) => Promise<{ input_features: unknown }>;
   model: {
@@ -123,8 +127,15 @@ export type Transcriber = {
       decoder_input_ids: number[];
       max_new_tokens: number;
       logits_processor: Array<(inputIds: unknown[], scores: NextTokenScores) => NextTokenScores>;
-    }) => Promise<{ tolist: () => Array<Array<bigint | number>> }>;
+    }) => Promise<Sequences>;
   };
+};
+
+/** Generated token ids, one row per sequence: the prompt first, then what was heard. */
+export type Sequences = {
+  tolist: () => Array<Array<bigint | number>>;
+  slice: (rows: null, columns: [number, number]) => Sequences;
+  dims: number[];
 };
 
 function outputText(output: unknown): string {
@@ -134,53 +145,153 @@ function outputText(output: unknown): string {
 }
 
 /**
- * The prompt a recording is decoded with: <|startoftranscript|>, the
- * language Whisper hears in its first 30 s, and <|transcribe|>.
- * transformers.js leaves Whisper's language detection unimplemented and
- * decodes in English when it is named no language, which turned Mandarin
- * dictation into an English translation (INF-608). This is the detection
- * Whisper's own transcription runs: one decoder step after
- * <|startoftranscript|>, its choice limited to the language tokens. The
- * prompt carries the token itself, so a language the library has no name
- * for, such as Cantonese (<|yue|>), decodes too. Null for a model with no
- * language tokens, which decodes as it always has.
+ * How sure Whisper must be that a language comes next before a window is read
+ * as speech. Read on the pinned model: spoken sentences stay above 0.996,
+ * silence, noise, hum and clicks below 0.991.
  */
-async function languagePrompt(asr: Transcriber, audio: Float32Array): Promise<number[] | null> {
+export const SPEECH_CERTAINTY = 0.995;
+
+type Heard = {
+  /**
+   * <|startoftranscript|>, the language token and <|transcribe|>: the prompt
+   * that names the language the window is decoded in.
+   */
+  prompt: number[];
+  /** Whether Whisper is sure someone speaks in it. */
+  speech: boolean;
+};
+
+/**
+ * What one window of audio holds, from the one decoder step Whisper's own
+ * language detection runs after <|startoftranscript|>. transformers.js leaves
+ * that detection unimplemented and decodes in English when it is named no
+ * language, which turned Mandarin dictation into an English translation
+ * (INF-608). The choice is limited to the language tokens, and the prompt
+ * carries the token itself, so a language the library has no name for, such
+ * as Cantonese (<|yue|>), decodes too. Null for a model with no language
+ * tokens, which decodes as it always has.
+ */
+async function hear(
+  asr: Transcriber,
+  features: unknown,
+  generate: Transcriber["model"]["generate"] = (request) => asr.model.generate(request),
+): Promise<Heard | null> {
   const tokens = asr.model.generation_config;
   const transcribe = tokens?.task_to_id?.transcribe;
   const languages = new Set(Object.values(tokens?.lang_to_id ?? {}));
   if (!tokens || transcribe === undefined || languages.size === 0) return null;
-  const window = audio.subarray(0, WHISPER_SAMPLE_RATE * WHISPER_TRANSCRIBE_OPTIONS.chunk_length_s);
-  const { input_features } = await asr.processor(window);
+  let certainty = 0;
   const onlyLanguages = (inputIds: unknown[], scores: NextTokenScores) => {
     for (let row = 0; row < inputIds.length; row++) {
       const data = scores[row]?.data;
       if (!data) continue;
+      certainty = shareOf(data, languages);
       for (let token = 0; token < data.length; token++) {
         if (!languages.has(token)) data[token] = Number.NEGATIVE_INFINITY;
       }
     }
     return scores;
   };
-  const sequences = await asr.model.generate({
-    inputs: input_features,
+  const sequences = await generate({
+    inputs: features,
     decoder_input_ids: [tokens.decoder_start_token_id],
     max_new_tokens: 1,
     logits_processor: [onlyLanguages],
   });
   const heard = Number(sequences.tolist()[0]?.at(-1));
-  return languages.has(heard) ? [tokens.decoder_start_token_id, heard, transcribe] : null;
+  if (!languages.has(heard)) return null;
+  return {
+    prompt: [tokens.decoder_start_token_id, heard, transcribe],
+    speech: certainty >= SPEECH_CERTAINTY,
+  };
 }
 
-/** Words from `audio`, decoded in the language Whisper hears in it. */
-async function recognize(asr: Transcriber, audio: Float32Array): Promise<unknown> {
-  const prompt = await languagePrompt(asr, audio);
-  return asr(
-    audio,
-    prompt
-      ? { ...WHISPER_TRANSCRIBE_OPTIONS, decoder_input_ids: prompt }
-      : WHISPER_TRANSCRIBE_OPTIONS,
+/** The probability the scores give to `tokens` together. */
+function shareOf(scores: Float32Array, tokens: Set<number>): number {
+  let max = Number.NEGATIVE_INFINITY;
+  for (const score of scores) if (score > max) max = score;
+  let all = 0;
+  let share = 0;
+  for (let token = 0; token < scores.length; token++) {
+    const weight = Math.exp((scores[token] as number) - max);
+    all += weight;
+    if (tokens.has(token)) share += weight;
+  }
+  return all > 0 ? share / all : 0;
+}
+
+/**
+ * The most prior-text tokens Whisper takes: half its 448-token decoder
+ * window, less <|startofprev|> itself.
+ */
+export const PRIOR_TEXT_MAX_TOKENS = 223;
+
+/**
+ * Runs `decode` with the person's words read as what was said before each
+ * window, which leads Whisper to their spellings. Only a window it hears
+ * speech in gets them: over silence or noise they make it write lines nobody
+ * said, and lose real ones. A list too long for the window keeps its end, as
+ * Whisper does.
+ */
+async function ledBy<T>(
+  asr: Transcriber,
+  words: readonly string[],
+  first: Heard,
+  decode: () => Promise<T>,
+): Promise<T> {
+  const startOfPrevious = asr.model.generation_config?.prev_sot_token_id;
+  if (words.length === 0 || startOfPrevious === undefined) return decode();
+  const list = asr.tokenizer.encode(priorText(words), { add_special_tokens: false });
+  const before = [startOfPrevious, ...list.slice(-PRIOR_TEXT_MAX_TOKENS)];
+  const { model } = asr;
+  const generate = model.generate;
+  let windows = 0;
+  model.generate = async (request) => {
+    // The first window is the one already heard for its language.
+    const heard =
+      windows++ === 0 ? first : await hear(asr, request.inputs, (probe) => generate.call(model, probe));
+    if (!heard?.speech) return generate.call(model, request);
+    const sequences = await generate.call(model, {
+      ...request,
+      decoder_input_ids: [...before, ...request.decoder_input_ids],
+    });
+    // The library returns the whole prompt ahead of what it heard.
+    return sequences.slice(null, [before.length, sequences.dims[1] as number]);
+  };
+  try {
+    return await decode();
+  } finally {
+    model.generate = generate;
+  }
+}
+
+/** Whether Whisper's own vocabulary writes `word` as one token, as it does common words. */
+function ordinaryWord(asr: Transcriber, word: string): boolean {
+  return [word, word.toLowerCase()].some(
+    (form) => asr.tokenizer.encode(` ${form}`, { add_special_tokens: false }).length === 1,
   );
+}
+
+/**
+ * The words in `audio`, decoded in the language Whisper hears in its first
+ * 30 s, and spelled as the person's list says.
+ */
+async function recognize(
+  asr: Transcriber,
+  audio: Float32Array,
+  { words, replace }: Vocabulary = NO_VOCABULARY,
+): Promise<string> {
+  const window = audio.subarray(0, WHISPER_SAMPLE_RATE * WHISPER_TRANSCRIBE_OPTIONS.chunk_length_s);
+  const heard = await hear(asr, (await asr.processor(window)).input_features);
+  const decode = () =>
+    asr(
+      audio,
+      heard
+        ? { ...WHISPER_TRANSCRIBE_OPTIONS, decoder_input_ids: heard.prompt }
+        : WHISPER_TRANSCRIBE_OPTIONS,
+    );
+  const text = outputText(heard ? await ledBy(asr, words, heard, decode) : await decode());
+  return replace ? respell(text, words, (word) => ordinaryWord(asr, word)) : text;
 }
 
 /**
@@ -233,8 +344,8 @@ export function createRecognizerHandler(
         return { id: request.id, type: "ready" };
       }
       if (!asr) return { id: request.id, type: "result", text: "" };
-      const output = await recognize(asr, request.audio);
-      return { id: request.id, type: "result", text: outputText(output) };
+      const text = await recognize(asr, request.audio, request);
+      return { id: request.id, type: "result", text };
     } catch (error) {
       return {
         id: request.id,
@@ -290,9 +401,9 @@ export class RecognizerClient {
     return this.send({ type: "init" }).then(() => undefined);
   }
 
-  /** Transcribes 16 kHz mono PCM to text. */
-  transcribe(audio: Float32Array): Promise<string> {
-    return this.send({ type: "transcribe", audio });
+  /** Transcribes 16 kHz mono PCM to text, spelled as the person's list says. */
+  transcribe(audio: Float32Array, vocabulary: Vocabulary = NO_VOCABULARY): Promise<string> {
+    return this.send({ type: "transcribe", audio, ...vocabulary });
   }
 
   /** Ends the recognizer now; anything pending fails with `error`. */
@@ -345,7 +456,7 @@ export class RecognizerClient {
   }
 
   private send(
-    request: { type: "init" } | { type: "transcribe"; audio: Float32Array },
+    request: { type: "init" } | ({ type: "transcribe"; audio: Float32Array } & Vocabulary),
   ): Promise<string> {
     this.cancelIdle();
     const id = this.nextId++;

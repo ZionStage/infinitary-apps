@@ -19,6 +19,7 @@ import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
 import { ClaudePolicySection } from "./ClaudePolicySection";
 import { CrewActionsRow } from "./CrewActionsRow";
+import { DictationWordsRows } from "./DictationWordsRows";
 import { purgedTasksText, YOUR_PANELS_WORDS } from "./generalWords";
 import { HomeUpdateRow } from "./HomeUpdateRow";
 import { HooksRow } from "./HooksRow";
@@ -668,6 +669,7 @@ export function GeneralTab() {
         <CrewActionsRow />
         <HooksRow />
         {!remote && <DictationRow />}
+        {!remote && <DictationWordsRows />}
         {!remote && <YourPanelsRow />}
         <KeptFilesRow remote={remote} purges={purges} />
         <SettingRow

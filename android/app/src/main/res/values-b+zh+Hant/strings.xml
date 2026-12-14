@@ -5778,7 +5778,14 @@
     <string name="settingsGeneralDictationDescription">按下或按住這個鍵，就能用說的代替打字，在 %1$s 上轉成文字。關閉後，這個鍵和麥克風會留給其他 App 使用。</string>
     <string name="settingsGeneralDictationKey">聽寫鍵</string>
     <string name="settingsGeneralDictationPicking">按下 %1$s 設為按住聽寫的鍵。按 Esc 保留 %2$s。</string>
+    <string name="settingsGeneralDictationReplace">改寫相近的詞</string>
+    <string name="settingsGeneralDictationReplaceDescription">轉成文字後，讀音與你的詞相近的詞會照你的寫法書寫。這也可能改掉你原本不想改的詞。</string>
     <string name="settingsGeneralDictationRight">右側</string>
+    <string name="settingsGeneralDictationWords">你的詞</string>
+    <string name="settingsGeneralDictationWordsDescription">聽寫時要照你的寫法書寫的名稱和術語，每行一個。清單越短效果越好。</string>
+    <plurals name="settingsGeneralDictationWordsTooLong">
+        <item quantity="other">清單太長。只會使用前 %1$s 個詞。</item>
+    </plurals>
     <string name="settingsGeneralFirstMateModel">大副的模型</string>
     <string name="settingsGeneralFirstMateModelAccount">大副的模型和帳號</string>
     <string name="settingsGeneralHeading">一般</string>

@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "dictation-word-list",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Teach dictation your own words",
+      "body": "In Settings → General, list names and terms under Your words, one per line, and dictation leans toward your spellings. Turn on Rewrite near misses to also write words that sound close to yours your way. It can change a word you did not mean, so it is off until you choose it.",
+      "picture": {
+        "dark": "dictation-word-list-dark.webp",
+        "light": "dictation-word-list-light.webp",
+        "alt": "Settings, General: the Dictation row, then Your words holding Ballnconnect, Infinitary and Revvo, then Rewrite near misses switched on"
+      },
+      "docsSite": [
+        "settings"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

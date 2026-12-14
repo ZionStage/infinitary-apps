@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "29a5c99d0d2bd918"
+    "eabb3410123fdbbc"
   "#appearance":
     "501de18110f14488"
   "#fonts":
@@ -74,6 +74,8 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 - **Dictée** vous permet d’appuyer sur une touche ou de la maintenir pour parler au lieu de taper, transformé en mots sur votre ordinateur.
   Désactivée, elle laisse la touche et le micro aux autres apps.
   Voir [Le second](/fr/the-first-mate/#talk-instead-of-typing).
+- **Vos mots** réunit les noms et les termes, un par ligne, que la dictée doit écrire à votre façon.
+  Avec **Réécrire les mots approchants** activé, les mots qui sonnent comme les vôtres sont aussi écrits à votre façon ; cela peut changer un mot que vous ne visiez pas.
 - **Vos panneaux** retire chaque panneau que votre second a construit pour vous, et ceux que vous avez ajoutés, jusqu’à ce que vous le réactiviez.
 - **Garder les fichiers de travail d’une tâche close** choisit combien de temps les preuves, le dossier temporaire et les brouillons d’un équipier restent après la clôture de sa tâche : **Une semaine**, **30 jours**, **90 jours**, **Un an** ou **Jusqu’à ce que je les retire**.
   Une durée plus longue les déplace dans un dossier de fichiers de travail gardés, à part de la fiche de la tâche, et les supprime quand la durée se termine.

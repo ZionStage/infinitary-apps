@@ -3283,6 +3283,22 @@
       <string>%1$ld computers</string>
     </dict>
   </dict>
+  <key>settingsGeneralDictationWordsTooLong</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>The list is too long. Only the first %1$ld word is used.</string>
+      <key>other</key>
+      <string>The list is too long. Only the first %1$ld words are used.</string>
+    </dict>
+  </dict>
   <key>settingsGeneralKeptFilesHeld</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

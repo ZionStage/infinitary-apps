@@ -6803,7 +6803,19 @@
     <string name="settingsGeneralDictationDescription">اضغط المفتاح أو اضغط عليه مطولًا لتتحدث بدل الكتابة، ويُحوَّل كلامك إلى نص على %1$s. الإيقاف يترك المفتاح والميكروفون للتطبيقات الأخرى.</string>
     <string name="settingsGeneralDictationKey">مفتاح الإملاء</string>
     <string name="settingsGeneralDictationPicking">اضغط %1$s ليصبح المفتاح الذي تضغط عليه مطولًا للإملاء. Esc يُبقي %2$s.</string>
+    <string name="settingsGeneralDictationReplace">إعادة كتابة الكلمات المتقاربة</string>
+    <string name="settingsGeneralDictationReplaceDescription">بعد التحويل إلى نص، تُكتب الكلمات القريبة نطقًا من كلماتك بطريقتك. وقد يغيّر هذا أيضًا كلمة لم تقصدها.</string>
     <string name="settingsGeneralDictationRight">الأيمن</string>
+    <string name="settingsGeneralDictationWords">كلماتك</string>
+    <string name="settingsGeneralDictationWordsDescription">أسماء ومصطلحات يجب أن يكتبها الإملاء بطريقتك، واحدة في كل سطر. القائمة القصيرة تعمل بشكل أفضل.</string>
+    <plurals name="settingsGeneralDictationWordsTooLong">
+        <item quantity="zero">القائمة طويلة جدًا. عدد الكلمات المستخدمة من أولها: %1$s.</item>
+        <item quantity="one">القائمة طويلة جدًا. عدد الكلمات المستخدمة من أولها: %1$s.</item>
+        <item quantity="two">القائمة طويلة جدًا. عدد الكلمات المستخدمة من أولها: %1$s.</item>
+        <item quantity="few">القائمة طويلة جدًا. عدد الكلمات المستخدمة من أولها: %1$s.</item>
+        <item quantity="many">القائمة طويلة جدًا. عدد الكلمات المستخدمة من أولها: %1$s.</item>
+        <item quantity="other">القائمة طويلة جدًا. عدد الكلمات المستخدمة من أولها: %1$s.</item>
+    </plurals>
     <string name="settingsGeneralFirstMateModel">نموذج نائب القبطان</string>
     <string name="settingsGeneralFirstMateModelAccount">نموذج نائب القبطان وحسابه</string>
     <string name="settingsGeneralHeading">عام</string>

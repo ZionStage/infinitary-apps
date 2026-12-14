@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "29a5c99d0d2bd918"
+    "eabb3410123fdbbc"
   "#appearance":
     "501de18110f14488"
   "#fonts":
@@ -74,6 +74,8 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
 - **Dictado** te deja presionar o mantener una tecla para hablar en lugar de escribir, y lo convierte en palabras en tu computadora.
   Desactivado deja la tecla y el micrófono a otras apps.
   Consulta [El primer oficial](/es/the-first-mate/#talk-instead-of-typing).
+- **Tus palabras** reúne nombres y términos, uno por línea, que el dictado debe escribir a tu manera.
+  Con **Reescribir palabras parecidas** activado, las palabras que suenan parecido a las tuyas también se escriben a tu manera; puede cambiar una palabra que no querías cambiar.
 - **Tus paneles** retira todos los paneles que tu primer oficial construyó para ti, y los que agregaste, hasta que lo vuelvas a activar.
 - **Conservar los archivos de trabajo de una tarea cerrada** elige cuánto tiempo se conservan las pruebas, la carpeta temporal y los borradores de un tripulante después de que su tarea se cierra: **Una semana**, **30 días**, **90 días**, **Un año** o **Hasta que los elimine**.
   Un tiempo más largo los mueve a una carpeta de archivos de trabajo conservados, aparte del registro de la tarea, y los elimina cuando termina el tiempo.

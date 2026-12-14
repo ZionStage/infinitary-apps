@@ -5983,7 +5983,15 @@
     <string name="settingsGeneralDictationDescription">Drück oder halte die Taste, um zu sprechen statt zu tippen, transkribiert auf %1$s. Aus überlässt die Taste und das Mikrofon anderen Apps.</string>
     <string name="settingsGeneralDictationKey">Diktiertaste</string>
     <string name="settingsGeneralDictationPicking">Drück %1$s als Taste, die du fürs Diktat hältst. Esc behält %2$s.</string>
+    <string name="settingsGeneralDictationReplace">Fast richtige Wörter umschreiben</string>
+    <string name="settingsGeneralDictationReplaceDescription">Nach dem Transkribieren werden Wörter, die ähnlich wie deine klingen, in deiner Schreibweise geschrieben. Dabei kann sich auch ein Wort ändern, das du nicht gemeint hast.</string>
     <string name="settingsGeneralDictationRight">rechts</string>
+    <string name="settingsGeneralDictationWords">Deine Wörter</string>
+    <string name="settingsGeneralDictationWordsDescription">Namen und Begriffe, die das Diktat in deiner Schreibweise schreiben soll, eines pro Zeile. Eine kurze Liste wirkt am besten.</string>
+    <plurals name="settingsGeneralDictationWordsTooLong">
+        <item quantity="one">Die Liste ist zu lang. Nur das erste %1$s Wort wird verwendet.</item>
+        <item quantity="other">Die Liste ist zu lang. Nur die ersten %1$s Wörter werden verwendet.</item>
+    </plurals>
     <string name="settingsGeneralFirstMateModel">Modell des ersten Offiziers</string>
     <string name="settingsGeneralFirstMateModelAccount">Modell und Konto des ersten Offiziers</string>
     <string name="settingsGeneralHeading">Allgemein</string>

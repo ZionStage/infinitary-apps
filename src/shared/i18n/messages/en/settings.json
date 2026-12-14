@@ -950,7 +950,16 @@
   "settingsGeneralDictationDescription": "Press or hold the key to talk instead of typing, transcribed on {place}. Off leaves the key and the microphone to other apps.",
   "settingsGeneralDictationKey": "Dictation key",
   "settingsGeneralDictationPicking": "Press {choices} to hold for dictation. Esc keeps {key}.",
+  "settingsGeneralDictationReplace": "Rewrite near misses",
+  "settingsGeneralDictationReplaceDescription": "Once transcribed, words that sound close to yours are written your way. It can also change a word you did not mean.",
   "settingsGeneralDictationRight": "right",
+  "settingsGeneralDictationWords": "Your words",
+  "settingsGeneralDictationWordsDescription": "Names and terms that dictation should spell your way, one per line. A short list works best.",
+  "settingsGeneralDictationWordsTooLong": {
+    "plural": "count",
+    "one": "The list is too long. Only the first {count} word is used.",
+    "other": "The list is too long. Only the first {count} words are used."
+  },
   "settingsGeneralFirstMateModel": "First mate model",
   "settingsGeneralFirstMateModelAccount": "First mate model and account",
   "settingsGeneralHeading": "General",

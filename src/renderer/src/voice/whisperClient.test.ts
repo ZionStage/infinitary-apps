@@ -42,9 +42,10 @@ describe("where a recording is transcribed", () => {
     const { warmUpWhisper, transcribeAudio } = await import("./whisperClient");
     await warmUpWhisper();
     const audio = new Float32Array([0.1, 0.2]);
-    await expect(transcribeAudio(audio)).resolves.toBe("from the helper");
+    const vocabulary = { words: ["Ballnconnect"], replace: true };
+    await expect(transcribeAudio(audio, vocabulary)).resolves.toBe("from the helper");
     expect(voice.warmUp).toHaveBeenCalledOnce();
-    expect(voice.transcribe).toHaveBeenCalledWith(audio);
+    expect(voice.transcribe).toHaveBeenCalledWith(audio, vocabulary);
     expect(voice.recognizer).toHaveBeenCalledOnce();
     expect(FakeWorker.all).toHaveLength(0);
   });

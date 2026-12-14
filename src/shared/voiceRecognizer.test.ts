@@ -36,6 +36,13 @@ const PINNED_VOCABULARY = 51_866;
  */
 const MANDARIN_READINGS = { "<|zh|>": 17.64, "<|en|>": 10.89, "<|ja|>": 9.81, "<|ko|>": 8.9 };
 
+/** A batch of one sequence, as transformers.js returns it. */
+const sequences = (ids: number[]): Awaited<ReturnType<Transcriber["model"]["generate"]>> => ({
+  dims: [1, ids.length],
+  tolist: () => [ids],
+  slice: (_rows: null, [from, to]: [number, number]) => sequences(ids.slice(from, to)),
+});
+
 /**
  * A Whisper pipeline whose words come from `transcribe` and whose model
  * answers each request greedily from `readings` after the request's own
@@ -48,6 +55,7 @@ function whisperHearing(
 ) {
   const heard: Array<{ samples: number; prompt: number[]; steps: number }> = [];
   const asr: Transcriber = Object.assign(transcribe, {
+    tokenizer: { encode: () => [] },
     processor: async (audio: Float32Array) => ({ input_features: audio }),
     model: {
       generation_config: PINNED_TOKENS,
@@ -70,7 +78,7 @@ function whisperHearing(
         for (let token = 1; token < chooseFrom.length; token++) {
           if ((chooseFrom[token] ?? 0) > (chooseFrom[chosen] ?? 0)) chosen = token;
         }
-        return { tolist: () => [[...request.decoder_input_ids, chosen]] };
+        return sequences([...request.decoder_input_ids, chosen]);
       },
     },
   });
@@ -189,6 +197,8 @@ describe("createRecognizerHandler", () => {
     id,
     type: "transcribe",
     audio,
+    words: [],
+    replace: false,
   });
 
   it("answers ready and no words without weights, and looks for them again next time", async () => {
@@ -271,6 +281,103 @@ describe("createRecognizerHandler", () => {
         PINNED_TOKENS.lang_to_id["<|zh|>"],
         PINNED_TOKENS.task_to_id.transcribe,
       ],
+    });
+  });
+});
+
+/** <|startofprev|> on the pinned model (its generation_config.json). */
+const START_OF_PREVIOUS = 50362;
+/** How likely the pinned model held a language token to come next, on a spoken sentence and on silence. */
+const SPOKEN = 0.9991;
+const SILENT = 0.943;
+
+/**
+ * A Whisper pipeline that, as transformers.js's does, runs the model once for
+ * each 30 s window and keeps what it returns. `certainty` says how sure the
+ * model is of a language in each window; `decoded` keeps each window's prompt
+ * and the tokens the pipeline got back. The model writes one token, 7.
+ */
+function windowedWhisper(certainty: number[], text = "") {
+  const decoded: Array<{ prompt: number[]; returned: number[] }> = [];
+  const heard = 0;
+  const transcribe = async (_audio: Float32Array, options: WhisperTranscribeOptions) => {
+    for (let window = 0; window < certainty.length; window++) {
+      const prompt = options.decoder_input_ids ?? [];
+      const sequences = await asr.model.generate({
+        inputs: window,
+        decoder_input_ids: prompt,
+        max_new_tokens: 448,
+        logits_processor: [],
+      });
+      const sent = decoded[window];
+      if (sent) sent.returned = sequences.tolist()[0]?.map(Number) ?? [];
+    }
+    return { text };
+  };
+  const asr: Transcriber = Object.assign(transcribe, {
+    // Every word here is in the model's vocabulary whole, save the person's own.
+    tokenizer: {
+      encode: (input: string) => (/grace|Balne/.test(input.trim()) ? [1] : [1, 2]),
+    },
+    processor: async () => ({ input_features: 0 }),
+    model: {
+      generation_config: { ...PINNED_TOKENS, prev_sot_token_id: START_OF_PREVIOUS },
+      generate: async (request: Parameters<Transcriber["model"]["generate"]>[0]) => {
+        const prompt = request.decoder_input_ids;
+        if (request.max_new_tokens === 1) {
+          const sure = certainty[request.inputs as number] ?? 0;
+          const row = new Float32Array(PINNED_VOCABULARY).fill(Number.NEGATIVE_INFINITY);
+          row[PINNED_TOKENS.lang_to_id["<|en|>"]] = Math.log(sure);
+          row[0] = Math.log(1 - sure);
+          let scores: NextTokenScores = [{ data: row }];
+          for (const process of request.logits_processor) scores = process([prompt], scores);
+          return sequences([...prompt, PINNED_TOKENS.lang_to_id["<|en|>"]]);
+        }
+        decoded.push({ prompt, returned: [] });
+        return sequences([...prompt, 7]);
+      },
+    },
+  });
+  return { asr, decoded };
+}
+
+describe("the person's own words", () => {
+  const language = [
+    PINNED_TOKENS.decoder_start_token_id,
+    PINNED_TOKENS.lang_to_id["<|en|>"],
+    PINNED_TOKENS.task_to_id.transcribe,
+  ];
+  const run = (asr: Transcriber, words: string[], replace = false) =>
+    createRecognizerHandler(async () => asr)({
+      id: 1,
+      type: "transcribe",
+      audio: new Float32Array(16),
+      words,
+      replace,
+    });
+
+  it("are read before each window with speech in it, and never come back as heard", async () => {
+    const whisper = windowedWhisper([SPOKEN, SILENT, SPOKEN]);
+    await run(whisper.asr, ["Ballnconnect"]);
+    const led = [START_OF_PREVIOUS, 1, 2, ...language];
+    expect(whisper.decoded.map((window) => window.prompt)).toEqual([led, language, led]);
+    for (const window of whisper.decoded) expect(window.returned).toEqual([...language, 7]);
+  });
+
+  it("leave a recording with no speech decoded as it is without them", async () => {
+    const whisper = windowedWhisper([SILENT]);
+    await run(whisper.asr, ["Ballnconnect"]);
+    expect(whisper.decoded.map((window) => window.prompt)).toEqual([language]);
+  });
+
+  it("respell near misses only when the person asks, and leave the model's whole words", async () => {
+    const whisper = () => windowedWhisper([SPOKEN], "Balne Connect said grace").asr;
+    const words = ["Ballnconnect", "Grâce"];
+    await expect(run(whisper(), words)).resolves.toMatchObject({
+      text: "Balne Connect said grace",
+    });
+    await expect(run(whisper(), words, true)).resolves.toMatchObject({
+      text: "Ballnconnect said grace",
     });
   });
 });

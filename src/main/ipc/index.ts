@@ -679,7 +679,7 @@ export function registerIpc(options: IpcOptions): void {
     await voice.helper.warmUp();
     return { ok: true as const };
   });
-  handleInvoke("inf:voice:transcribe", rendererSource, async (_event, audio) => ({
-    text: await voice.helper.transcribe(audio),
+  handleInvoke("inf:voice:transcribe", rendererSource, async (_event, audio, vocabulary) => ({
+    text: await voice.helper.transcribe(audio, vocabulary),
   }));
 }

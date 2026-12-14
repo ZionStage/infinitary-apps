@@ -40,6 +40,7 @@ vi.mock("./liveVoiceLevel", () => ({
   clearLiveVoiceLevel: vi.fn(),
 }));
 
+import { NO_VOCABULARY } from "../../../shared/wordList";
 import { voiceController } from "./voiceController";
 
 const listening = () => ({ onPiece: vi.fn(), onPieceFailed: vi.fn(), onLimit: vi.fn() });
@@ -56,7 +57,7 @@ describe("voice capture duration", () => {
   it("transcribes a short tap-to-toggle session rather than dropping it as a short hold", async () => {
     await voiceController.start(listening());
     expect(await voiceController.finish()).toBe("hello captain");
-    expect(fixture.transcribe).toHaveBeenCalledWith(fixture.samples);
+    expect(fixture.transcribe).toHaveBeenCalledWith(fixture.samples, NO_VOCABULARY);
   });
 
   it("drops an in-flight transcript when abandoned", async () => {

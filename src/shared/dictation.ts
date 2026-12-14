@@ -1,11 +1,24 @@
 import { z } from "zod";
 import type { KeySystem } from "./platform";
+import { type Vocabulary, wordListSchema } from "./wordList";
 
 export const dictationKeySchema = z.enum(["AltRight", "MetaRight", "ControlRight"]);
 export type DictationKey = z.infer<typeof dictationKeySchema>;
-export const dictationSettingsSchema = z.object({ enabled: z.boolean(), key: dictationKeySchema });
+export const dictationSettingsSchema = z.object({
+  enabled: z.boolean(),
+  key: dictationKeySchema,
+  /** The person's own words; absent until they list one. */
+  words: wordListSchema.optional(),
+  /** Whether near misses of those words are respelled after decoding; off when absent. */
+  replace: z.boolean().optional(),
+});
 export type DictationSettings = z.infer<typeof dictationSettingsSchema>;
 export const DEFAULT_DICTATION: DictationSettings = { enabled: true, key: "AltRight" };
+
+/** What the recognizer is told of the person's words. */
+export function dictationVocabulary({ words = [], replace = false }: DictationSettings): Vocabulary {
+  return { words, replace };
+}
 
 export function dictationKeyCap(key: DictationKey, words: KeySystem = "mac"): string {
   return words === "mac"

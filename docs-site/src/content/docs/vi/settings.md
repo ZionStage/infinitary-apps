@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "29a5c99d0d2bd918"
+    "eabb3410123fdbbc"
   "#appearance":
     "501de18110f14488"
   "#fonts":
@@ -74,6 +74,8 @@ Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
 - **Nhập giọng nói** cho phép bạn nhấn hoặc giữ một phím để nói thay vì gõ, được chuyển thành chữ trên máy tính của bạn.
   Khi tắt, phím và micrô được để lại cho các ứng dụng khác.
   Xem [Thuyền phó](/vi/the-first-mate/#talk-instead-of-typing).
+- **Từ của bạn** liệt kê các tên và thuật ngữ, mỗi dòng một mục, mà tính năng đọc chính tả cần viết theo cách của bạn.
+  Khi bật **Viết lại các từ gần đúng**, những từ nghe gần giống từ của bạn cũng được viết theo cách của bạn; việc này có thể đổi một từ bạn không định đổi.
 - **Bảng của bạn** gỡ xuống mọi bảng thuyền phó đã dựng cho bạn, và các bảng bạn đã thêm, cho đến khi bạn bật lại.
   Khi công tắc này tắt, hãy dùng danh sách bên dưới công tắc để gỡ bỏ một bảng của riêng bạn hoặc đã thêm mà không cần bật lại bảng.
 - **Giữ tệp làm việc của tác vụ đã đóng** đặt thời gian giữ bằng chứng, thư mục tạm và tệp nháp của một thủy thủ sau khi tác vụ của nó đóng lại: **Một tuần**, **30 ngày**, **90 ngày**, **Một năm** hoặc **Cho đến khi tôi xóa**.

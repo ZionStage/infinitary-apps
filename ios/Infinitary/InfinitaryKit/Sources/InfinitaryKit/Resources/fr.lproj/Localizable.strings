@@ -5160,7 +5160,11 @@
 "settingsGeneralDictationDescription" = "Appuyez sur la touche ou maintenez-la pour parler au lieu d’écrire, avec une transcription sur %1$@. Désactivé, la touche et le micro restent aux autres apps.";
 "settingsGeneralDictationKey" = "Touche de dictée";
 "settingsGeneralDictationPicking" = "Appuyez sur %1$@ pour choisir la touche à maintenir pendant la dictée. Esc conserve %2$@.";
+"settingsGeneralDictationReplace" = "Réécrire les mots approchants";
+"settingsGeneralDictationReplaceDescription" = "Après la transcription, les mots qui ressemblent aux vôtres sont écrits à votre façon. Cela peut aussi changer un mot que vous ne visiez pas.";
 "settingsGeneralDictationRight" = "droite";
+"settingsGeneralDictationWords" = "Vos mots";
+"settingsGeneralDictationWordsDescription" = "Les noms et termes que la dictée doit écrire à votre façon, un par ligne. Une liste courte donne de meilleurs résultats.";
 "settingsGeneralFirstMateModel" = "Modèle du second";
 "settingsGeneralFirstMateModelAccount" = "Modèle et compte du second";
 "settingsGeneralHeading" = "Général";

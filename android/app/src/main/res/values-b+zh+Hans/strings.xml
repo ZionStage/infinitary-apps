@@ -5778,7 +5778,14 @@
     <string name="settingsGeneralDictationDescription">按下或按住这个键即可用说话代替打字，在 %1$s 上转写。关闭后，这个键和麦克风会留给其他应用。</string>
     <string name="settingsGeneralDictationKey">听写键</string>
     <string name="settingsGeneralDictationPicking">按 %1$s 设为按住听写的键。按 Esc 保留 %2$s。</string>
+    <string name="settingsGeneralDictationReplace">改写相近的词</string>
+    <string name="settingsGeneralDictationReplaceDescription">转写完成后，读音与你的词相近的词会按你的写法书写。这也可能改掉你本不想改的词。</string>
     <string name="settingsGeneralDictationRight">右侧</string>
+    <string name="settingsGeneralDictationWords">你的词</string>
+    <string name="settingsGeneralDictationWordsDescription">听写时要按你的写法书写的名称和术语，每行一个。列表越短效果越好。</string>
+    <plurals name="settingsGeneralDictationWordsTooLong">
+        <item quantity="other">列表太长。只会使用前 %1$s 个词。</item>
+    </plurals>
     <string name="settingsGeneralFirstMateModel">大副模型</string>
     <string name="settingsGeneralFirstMateModelAccount">大副模型和账户</string>
     <string name="settingsGeneralHeading">通用</string>

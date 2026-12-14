@@ -935,7 +935,15 @@
   "settingsGeneralDictationDescription": "キーを押すか押し続けると、入力する代わりに話せます。文字起こしは {place} で行われます。オフにすると、キーとマイクはほかのアプリが使えます。",
   "settingsGeneralDictationKey": "音声入力のキー",
   "settingsGeneralDictationPicking": "{choices} を押して、音声入力で押し続けるキーにします。Esc で {key} のままにします。",
+  "settingsGeneralDictationReplace": "聞き違いに近い語を書き直す",
+  "settingsGeneralDictationReplaceDescription": "文字起こしのあと、登録した語に近い音の語を、登録どおりの表記にします。意図しない語が変わることもあります。",
   "settingsGeneralDictationRight": "右",
+  "settingsGeneralDictationWords": "よく使う語",
+  "settingsGeneralDictationWordsDescription": "音声入力で指定どおりに表記してほしい名前や用語を、1行に1つずつ入力します。短いリストほどうまく働きます。",
+  "settingsGeneralDictationWordsTooLong": {
+    "plural": "count",
+    "other": "リストが長すぎます。使われるのは最初の{count}語だけです。"
+  },
   "settingsGeneralFirstMateModel": "一等航海士のモデル",
   "settingsGeneralFirstMateModelAccount": "一等航海士のモデルとアカウント",
   "settingsGeneralHeading": "一般",

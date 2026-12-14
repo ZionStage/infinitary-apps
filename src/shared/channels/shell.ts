@@ -21,6 +21,7 @@ import {
   voiceClipSchema,
   voiceStatusSchema,
 } from "../voice";
+import { vocabularySchema } from "../wordList";
 import { type ChannelDeclaration, okSchema } from "./common";
 import { runbookFolderRequestSchema } from "./ownWindow";
 
@@ -468,11 +469,12 @@ export const shellChannels = {
     request: z.tuple([]),
     response: okSchema,
   },
-  // One recording as 16 kHz mono PCM, held in memory only (D-13), and its words.
+  // One recording as 16 kHz mono PCM, held in memory only (D-13), with the
+  // person's own words, and its words back.
   "inf:voice:transcribe": {
     effect: "change",
     surface: "host",
-    request: z.tuple([voiceClipSchema]),
+    request: z.tuple([voiceClipSchema, vocabularySchema]),
     response: z.object({ text: z.string() }),
   },
 } as const satisfies Record<string, ChannelDeclaration>;

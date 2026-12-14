@@ -4103,6 +4103,26 @@
       <string>%1$ld компьютера</string>
     </dict>
   </dict>
+  <key>settingsGeneralDictationWordsTooLong</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Список слишком длинный. Используется только первое %1$ld слово.</string>
+      <key>few</key>
+      <string>Список слишком длинный. Используются только первые %1$ld слова.</string>
+      <key>many</key>
+      <string>Список слишком длинный. Используются только первые %1$ld слов.</string>
+      <key>other</key>
+      <string>Список слишком длинный. Используются только первые %1$ld слова.</string>
+    </dict>
+  </dict>
   <key>settingsGeneralKeptFilesHeld</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

@@ -5160,7 +5160,11 @@
 "settingsGeneralDictationDescription" = "اضغط المفتاح أو اضغط عليه مطولًا لتتحدث بدل الكتابة، ويُحوَّل كلامك إلى نص على %1$@. الإيقاف يترك المفتاح والميكروفون للتطبيقات الأخرى.";
 "settingsGeneralDictationKey" = "مفتاح الإملاء";
 "settingsGeneralDictationPicking" = "اضغط %1$@ ليصبح المفتاح الذي تضغط عليه مطولًا للإملاء. Esc يُبقي %2$@.";
+"settingsGeneralDictationReplace" = "إعادة كتابة الكلمات المتقاربة";
+"settingsGeneralDictationReplaceDescription" = "بعد التحويل إلى نص، تُكتب الكلمات القريبة نطقًا من كلماتك بطريقتك. وقد يغيّر هذا أيضًا كلمة لم تقصدها.";
 "settingsGeneralDictationRight" = "الأيمن";
+"settingsGeneralDictationWords" = "كلماتك";
+"settingsGeneralDictationWordsDescription" = "أسماء ومصطلحات يجب أن يكتبها الإملاء بطريقتك، واحدة في كل سطر. القائمة القصيرة تعمل بشكل أفضل.";
 "settingsGeneralFirstMateModel" = "نموذج نائب القبطان";
 "settingsGeneralFirstMateModelAccount" = "نموذج نائب القبطان وحسابه";
 "settingsGeneralHeading" = "عام";

@@ -965,7 +965,17 @@
   "settingsGeneralDictationDescription": "Presiona o mantén la tecla para hablar en lugar de escribir; se transcribe en {place}. Desactivado deja la tecla y el micrófono a otras apps.",
   "settingsGeneralDictationKey": "Tecla de dictado",
   "settingsGeneralDictationPicking": "Presiona {choices} para elegir la tecla que mantendrás para dictar. Esc conserva {key}.",
+  "settingsGeneralDictationReplace": "Reescribir palabras parecidas",
+  "settingsGeneralDictationReplaceDescription": "Tras transcribir, las palabras que suenan parecidas a las tuyas se escriben a tu manera. También puede cambiar una palabra que no querías cambiar.",
   "settingsGeneralDictationRight": "derecha",
+  "settingsGeneralDictationWords": "Tus palabras",
+  "settingsGeneralDictationWordsDescription": "Nombres y términos que el dictado debe escribir a tu manera, uno por línea. Una lista corta funciona mejor.",
+  "settingsGeneralDictationWordsTooLong": {
+    "plural": "count",
+    "one": "La lista es demasiado larga. Solo se usa la primera {count} palabra.",
+    "many": "La lista es demasiado larga. Solo se usan las primeras {count} palabras.",
+    "other": "La lista es demasiado larga. Solo se usan las primeras {count} palabras."
+  },
   "settingsGeneralFirstMateModel": "Modelo del primer oficial",
   "settingsGeneralFirstMateModelAccount": "Modelo y cuenta del primer oficial",
   "settingsGeneralHeading": "General",

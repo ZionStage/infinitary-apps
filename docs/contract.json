@@ -116462,6 +116462,17 @@
               "MetaRight",
               "ControlRight"
             ]
+          },
+          "words": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "replace": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -116489,6 +116500,17 @@
                   "MetaRight",
                   "ControlRight"
                 ]
+              },
+              "words": {
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              },
+              "replace": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -116514,6 +116536,17 @@
               "MetaRight",
               "ControlRight"
             ]
+          },
+          "words": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "replace": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -169489,6 +169522,17 @@
               "MetaRight",
               "ControlRight"
             ]
+          },
+          "words": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "replace": {
+            "type": "boolean"
           }
         },
         "required": [

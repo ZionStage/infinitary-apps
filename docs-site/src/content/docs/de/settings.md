@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "29a5c99d0d2bd918"
+    "eabb3410123fdbbc"
   "#appearance":
     "501de18110f14488"
   "#fonts":
@@ -74,6 +74,8 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
 - **Diktat** lässt dich eine Taste drücken oder halten, um zu sprechen statt zu tippen, auf deinem Computer in Text umgewandelt.
   Aus lässt die Taste und das Mikrofon anderen Apps.
   Siehe [Der erste Offizier](/de/the-first-mate/#talk-instead-of-typing).
+- **Deine Wörter** führt Namen und Begriffe auf, einen pro Zeile, die das Diktat auf deine Art schreiben soll.
+  Ist **Fast richtige Wörter umschreiben** an, werden auch ähnlich klingende Wörter auf deine Art geschrieben; das kann ein Wort ändern, das du nicht gemeint hast.
 - **Deine Panels** nimmt jedes Panel weg, das dein erster Offizier für dich gebaut hat, und die, die du hinzugefügt hast, bis du es wieder einschaltest.
 - **Arbeitsdateien abgeschlossener Aufgaben behalten** legt fest, wie lange die Belege, der temporäre Ordner und die Entwürfe eines Crewmitglieds nach dem Abschluss seiner Aufgabe bleiben: **Eine Woche**, **30 Tage**, **90 Tage**, **Ein Jahr** oder **Bis ich sie entferne**.
   Eine längere Zeit verschiebt sie in einen Ordner für behaltene Arbeitsdateien, getrennt vom Verlauf der Aufgabe, und löscht sie, wenn die Zeit abläuft.

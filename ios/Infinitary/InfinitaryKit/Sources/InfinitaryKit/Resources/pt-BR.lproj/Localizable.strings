@@ -5160,7 +5160,11 @@
 "settingsGeneralDictationDescription" = "Pressione ou segure a tecla para falar em vez de digitar, com transcrição em %1$@. Desligado deixa a tecla e o microfone para outros apps.";
 "settingsGeneralDictationKey" = "Tecla de ditado";
 "settingsGeneralDictationPicking" = "Pressione %1$@ para escolher a tecla a segurar no ditado. Esc mantém %2$@.";
+"settingsGeneralDictationReplace" = "Reescrever palavras parecidas";
+"settingsGeneralDictationReplaceDescription" = "Depois da transcrição, palavras que soam parecidas com as suas são escritas do seu jeito. Isso também pode mudar uma palavra que você não queria mudar.";
 "settingsGeneralDictationRight" = "direita";
+"settingsGeneralDictationWords" = "Suas palavras";
+"settingsGeneralDictationWordsDescription" = "Nomes e termos que o ditado deve escrever do seu jeito, um por linha. Uma lista curta funciona melhor.";
 "settingsGeneralFirstMateModel" = "Modelo do imediato";
 "settingsGeneralFirstMateModelAccount" = "Modelo e conta do imediato";
 "settingsGeneralHeading" = "Geral";

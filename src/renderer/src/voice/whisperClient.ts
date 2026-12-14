@@ -1,4 +1,5 @@
 import { RecognizerClient, type RecognizerPlace } from "@shared/voiceRecognizer";
+import { NO_VOCABULARY, type Vocabulary } from "@shared/wordList";
 
 /**
  * Where this window's recordings are transcribed (docs/architecture.md
@@ -42,10 +43,13 @@ export async function warmUpWhisper(): Promise<void> {
   await inWindow.warmUp();
 }
 
-/** Transcribes 16kHz mono PCM to text. */
-export async function transcribeAudio(audio: Float32Array): Promise<string> {
+/** Transcribes 16kHz mono PCM to text, spelled as the person's list says. */
+export async function transcribeAudio(
+  audio: Float32Array,
+  vocabulary: Vocabulary = NO_VOCABULARY,
+): Promise<string> {
   if ((await recognizerPlace()) === "helper") {
-    return (await window.infinitary.voice.transcribe(audio)).text;
+    return (await window.infinitary.voice.transcribe(audio, vocabulary)).text;
   }
-  return inWindow.transcribe(audio);
+  return inWindow.transcribe(audio, vocabulary);
 }

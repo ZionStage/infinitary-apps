@@ -6188,7 +6188,16 @@
     <string name="settingsGeneralDictationDescription">Appuyez sur la touche ou maintenez-la pour parler au lieu d’écrire, avec une transcription sur %1$s. Désactivé, la touche et le micro restent aux autres apps.</string>
     <string name="settingsGeneralDictationKey">Touche de dictée</string>
     <string name="settingsGeneralDictationPicking">Appuyez sur %1$s pour choisir la touche à maintenir pendant la dictée. Esc conserve %2$s.</string>
+    <string name="settingsGeneralDictationReplace">Réécrire les mots approchants</string>
+    <string name="settingsGeneralDictationReplaceDescription">Après la transcription, les mots qui ressemblent aux vôtres sont écrits à votre façon. Cela peut aussi changer un mot que vous ne visiez pas.</string>
     <string name="settingsGeneralDictationRight">droite</string>
+    <string name="settingsGeneralDictationWords">Vos mots</string>
+    <string name="settingsGeneralDictationWordsDescription">Les noms et termes que la dictée doit écrire à votre façon, un par ligne. Une liste courte donne de meilleurs résultats.</string>
+    <plurals name="settingsGeneralDictationWordsTooLong">
+        <item quantity="one">La liste est trop longue. Seul le premier %1$s mot est utilisé.</item>
+        <item quantity="many">La liste est trop longue. Seuls les %1$s premiers mots sont utilisés.</item>
+        <item quantity="other">La liste est trop longue. Seuls les %1$s premiers mots sont utilisés.</item>
+    </plurals>
     <string name="settingsGeneralFirstMateModel">Modèle du second</string>
     <string name="settingsGeneralFirstMateModelAccount">Modèle et compte du second</string>
     <string name="settingsGeneralHeading">Général</string>

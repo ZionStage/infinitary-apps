@@ -1,4 +1,4 @@
-import type { DictationSettings } from "@shared/dictation";
+import { type DictationSettings, dictationVocabulary } from "@shared/dictation";
 import * as m from "@shared/i18n/messages.generated";
 import { type DictationField, focusedDictationField } from "../voice/dictationFields";
 import { type MicLine, readMicAccess, settledMicLine } from "../voice/micAccess";
@@ -87,6 +87,7 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
           voiceLimitStop: false,
         }));
       }
+      voiceController.vocabulary = dictationVocabulary(dictation);
       set({ dictation, pickingDictationKey: false });
     },
     voiceSupported: null,

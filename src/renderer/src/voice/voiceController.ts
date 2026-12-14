@@ -1,3 +1,4 @@
+import { NO_VOCABULARY, type Vocabulary } from "@shared/wordList";
 import { clearLiveVoiceLevel, setLiveVoiceLevel } from "./liveVoiceLevel";
 import { MicRecorder } from "./micRecorder";
 import type { PcmClip } from "./pcm.worker";
@@ -25,6 +26,8 @@ export type Listening = {
  * discarded after transcription (D-13).
  */
 class VoiceController {
+  /** The person's own words, as the saved dictation settings hold them. */
+  vocabulary: Vocabulary = NO_VOCABULARY;
   private recorder: MicRecorder | null = null;
   private levelRaf = 0;
   private sessionToken = 0;
@@ -88,7 +91,7 @@ class VoiceController {
     if (token !== this.sessionToken) return null;
     if (held && samples.length < VOICE_SAMPLE_RATE * MIN_CLIP_SECONDS) return null;
     if (silent) return null;
-    const text = await transcribeAudio(samples);
+    const text = await transcribeAudio(samples, this.vocabulary);
     if (token !== this.sessionToken || !text || isLikelyHallucination(text)) return null;
     return text;
   }
@@ -109,7 +112,7 @@ class VoiceController {
     try {
       const { samples, silent } = await clip;
       if (!current() || silent) return;
-      const text = await transcribeAudio(samples);
+      const text = await transcribeAudio(samples, this.vocabulary);
       if (current() && text && !isLikelyHallucination(text)) listening.onPiece(text);
     } catch {
       if (current()) listening.onPieceFailed();

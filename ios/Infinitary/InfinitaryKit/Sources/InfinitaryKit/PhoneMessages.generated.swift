@@ -5370,7 +5370,12 @@ public enum PhoneMessages {
     public static func `settingsGeneralDictationDescription`(`place`: String) -> String { PhoneWords.format("settingsGeneralDictationDescription", [`place`]) }
     public static func `settingsGeneralDictationKey`() -> String { PhoneWords.format("settingsGeneralDictationKey", []) }
     public static func `settingsGeneralDictationPicking`(`choices`: String, `key`: String) -> String { PhoneWords.format("settingsGeneralDictationPicking", [`choices`, `key`]) }
+    public static func `settingsGeneralDictationReplace`() -> String { PhoneWords.format("settingsGeneralDictationReplace", []) }
+    public static func `settingsGeneralDictationReplaceDescription`() -> String { PhoneWords.format("settingsGeneralDictationReplaceDescription", []) }
     public static func `settingsGeneralDictationRight`() -> String { PhoneWords.format("settingsGeneralDictationRight", []) }
+    public static func `settingsGeneralDictationWords`() -> String { PhoneWords.format("settingsGeneralDictationWords", []) }
+    public static func `settingsGeneralDictationWordsDescription`() -> String { PhoneWords.format("settingsGeneralDictationWordsDescription", []) }
+    public static func `settingsGeneralDictationWordsTooLong`(`count`: Int) -> String { PhoneWords.format("settingsGeneralDictationWordsTooLong", [`count`]) }
     public static func `settingsGeneralFirstMateModel`() -> String { PhoneWords.format("settingsGeneralFirstMateModel", []) }
     public static func `settingsGeneralFirstMateModelAccount`() -> String { PhoneWords.format("settingsGeneralFirstMateModelAccount", []) }
     public static func `settingsGeneralHeading`() -> String { PhoneWords.format("settingsGeneralHeading", []) }
@@ -12950,7 +12955,12 @@ extension PhoneWords {
         "settingsGeneralDictationDescription": ["place"],
         "settingsGeneralDictationKey": [],
         "settingsGeneralDictationPicking": ["choices", "key"],
+        "settingsGeneralDictationReplace": [],
+        "settingsGeneralDictationReplaceDescription": [],
         "settingsGeneralDictationRight": [],
+        "settingsGeneralDictationWords": [],
+        "settingsGeneralDictationWordsDescription": [],
+        "settingsGeneralDictationWordsTooLong": ["count"],
         "settingsGeneralFirstMateModel": [],
         "settingsGeneralFirstMateModelAccount": [],
         "settingsGeneralHeading": [],
@@ -15368,6 +15378,7 @@ extension PhoneWords {
         "settingsDevicesTasks": "count",
         "settingsDevicesTasksWait": "count",
         "settingsDevicesWayCount": "count",
+        "settingsGeneralDictationWordsTooLong": "count",
         "settingsGeneralKeptFilesHeld": "count",
         "settingsGeneralKeptFilesHeldOn": "count",
         "settingsGeneralKeptFilesShorterQuestion": "count",

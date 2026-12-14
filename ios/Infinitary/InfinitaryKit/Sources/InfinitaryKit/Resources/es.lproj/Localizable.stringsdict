@@ -3693,6 +3693,24 @@
       <string>%1$ld computadoras</string>
     </dict>
   </dict>
+  <key>settingsGeneralDictationWordsTooLong</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>La lista es demasiado larga. Solo se usa la primera %1$ld palabra.</string>
+      <key>many</key>
+      <string>La lista es demasiado larga. Solo se usan las primeras %1$ld palabras.</string>
+      <key>other</key>
+      <string>La lista es demasiado larga. Solo se usan las primeras %1$ld palabras.</string>
+    </dict>
+  </dict>
   <key>settingsGeneralKeptFilesHeld</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

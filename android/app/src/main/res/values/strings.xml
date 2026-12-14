@@ -5983,7 +5983,15 @@
     <string name="settingsGeneralDictationDescription">Press or hold the key to talk instead of typing, transcribed on %1$s. Off leaves the key and the microphone to other apps.</string>
     <string name="settingsGeneralDictationKey">Dictation key</string>
     <string name="settingsGeneralDictationPicking">Press %1$s to hold for dictation. Esc keeps %2$s.</string>
+    <string name="settingsGeneralDictationReplace">Rewrite near misses</string>
+    <string name="settingsGeneralDictationReplaceDescription">Once transcribed, words that sound close to yours are written your way. It can also change a word you did not mean.</string>
     <string name="settingsGeneralDictationRight">right</string>
+    <string name="settingsGeneralDictationWords">Your words</string>
+    <string name="settingsGeneralDictationWordsDescription">Names and terms that dictation should spell your way, one per line. A short list works best.</string>
+    <plurals name="settingsGeneralDictationWordsTooLong">
+        <item quantity="one">The list is too long. Only the first %1$s word is used.</item>
+        <item quantity="other">The list is too long. Only the first %1$s words are used.</item>
+    </plurals>
     <string name="settingsGeneralFirstMateModel">First mate model</string>
     <string name="settingsGeneralFirstMateModelAccount">First mate model and account</string>
     <string name="settingsGeneralHeading">General</string>

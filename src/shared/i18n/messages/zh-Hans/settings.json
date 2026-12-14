@@ -935,7 +935,15 @@
   "settingsGeneralDictationDescription": "按下或按住这个键即可用说话代替打字，在 {place} 上转写。关闭后，这个键和麦克风会留给其他应用。",
   "settingsGeneralDictationKey": "听写键",
   "settingsGeneralDictationPicking": "按 {choices} 设为按住听写的键。按 Esc 保留 {key}。",
+  "settingsGeneralDictationReplace": "改写相近的词",
+  "settingsGeneralDictationReplaceDescription": "转写完成后，读音与你的词相近的词会按你的写法书写。这也可能改掉你本不想改的词。",
   "settingsGeneralDictationRight": "右侧",
+  "settingsGeneralDictationWords": "你的词",
+  "settingsGeneralDictationWordsDescription": "听写时要按你的写法书写的名称和术语，每行一个。列表越短效果越好。",
+  "settingsGeneralDictationWordsTooLong": {
+    "plural": "count",
+    "other": "列表太长。只会使用前 {count} 个词。"
+  },
   "settingsGeneralFirstMateModel": "大副模型",
   "settingsGeneralFirstMateModelAccount": "大副模型和账户",
   "settingsGeneralHeading": "通用",

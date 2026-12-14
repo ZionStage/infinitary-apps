@@ -6393,7 +6393,17 @@
     <string name="settingsGeneralDictationDescription">Нажмите или удерживайте клавишу, чтобы говорить вместо набора текста; речь распознаёт %1$s. Если выключено, клавиша и микрофон остаются другим приложениям.</string>
     <string name="settingsGeneralDictationKey">Клавиша диктовки</string>
     <string name="settingsGeneralDictationPicking">Нажмите %1$s — эту клавишу вы будете удерживать для диктовки. Esc оставит %2$s.</string>
+    <string name="settingsGeneralDictationReplace">Исправлять похожие слова</string>
+    <string name="settingsGeneralDictationReplaceDescription">После распознавания слова, похожие по звучанию на ваши, записываются по-вашему. Может измениться и слово, которое вы не имели в виду.</string>
     <string name="settingsGeneralDictationRight">правый</string>
+    <string name="settingsGeneralDictationWords">Ваши слова</string>
+    <string name="settingsGeneralDictationWordsDescription">Имена и термины, которые диктовка должна писать по-вашему, по одному в строке. Короткий список работает лучше.</string>
+    <plurals name="settingsGeneralDictationWordsTooLong">
+        <item quantity="one">Список слишком длинный. Используется только первое %1$s слово.</item>
+        <item quantity="few">Список слишком длинный. Используются только первые %1$s слова.</item>
+        <item quantity="many">Список слишком длинный. Используются только первые %1$s слов.</item>
+        <item quantity="other">Список слишком длинный. Используются только первые %1$s слова.</item>
+    </plurals>
     <string name="settingsGeneralFirstMateModel">Модель старпома</string>
     <string name="settingsGeneralFirstMateModelAccount">Модель и аккаунт старпома</string>
     <string name="settingsGeneralHeading">Основные</string>

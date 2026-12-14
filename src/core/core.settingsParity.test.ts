@@ -407,14 +407,16 @@ describe("the first mate's Settings actions, driven through the whole core", () 
   });
 
   it("changes dictation in the captain's words, keeping what it leaves out", async () => {
-    const was = await core.dispatch("inf:settings:dictation:get", []);
+    const before = await core.dispatch("inf:settings:dictation:get", []);
+    const was = { ...before, words: ["Ballnconnect"], replace: true };
+    await core.dispatch("inf:settings:dictation:set", [was]);
     const turned = await asked("dictation", { enabled: !was.enabled }, "Turn dictation off.");
     expect(await core.dispatch("inf:settings:dictation:get", [])).toEqual({
       ...was,
       enabled: !was.enabled,
     });
     expect(turned.lines).toHaveLength(1);
-    await core.dispatch("inf:settings:dictation:set", [was]);
+    await core.dispatch("inf:settings:dictation:set", [before]);
   });
 
   it("picks a panel to its slot's edge, then puts every panel back where it asks to be", async () => {

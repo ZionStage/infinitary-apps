@@ -980,7 +980,18 @@
   "settingsGeneralDictationDescription": "Нажмите или удерживайте клавишу, чтобы говорить вместо набора текста; речь распознаёт {place}. Если выключено, клавиша и микрофон остаются другим приложениям.",
   "settingsGeneralDictationKey": "Клавиша диктовки",
   "settingsGeneralDictationPicking": "Нажмите {choices} — эту клавишу вы будете удерживать для диктовки. Esc оставит {key}.",
+  "settingsGeneralDictationReplace": "Исправлять похожие слова",
+  "settingsGeneralDictationReplaceDescription": "После распознавания слова, похожие по звучанию на ваши, записываются по-вашему. Может измениться и слово, которое вы не имели в виду.",
   "settingsGeneralDictationRight": "правый",
+  "settingsGeneralDictationWords": "Ваши слова",
+  "settingsGeneralDictationWordsDescription": "Имена и термины, которые диктовка должна писать по-вашему, по одному в строке. Короткий список работает лучше.",
+  "settingsGeneralDictationWordsTooLong": {
+    "plural": "count",
+    "one": "Список слишком длинный. Используется только первое {count} слово.",
+    "few": "Список слишком длинный. Используются только первые {count} слова.",
+    "many": "Список слишком длинный. Используются только первые {count} слов.",
+    "other": "Список слишком длинный. Используются только первые {count} слова."
+  },
   "settingsGeneralFirstMateModel": "Модель старпома",
   "settingsGeneralFirstMateModelAccount": "Модель и аккаунт старпома",
   "settingsGeneralHeading": "Основные",

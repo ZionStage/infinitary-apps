@@ -965,7 +965,17 @@
   "settingsGeneralDictationDescription": "Appuyez sur la touche ou maintenez-la pour parler au lieu d’écrire, avec une transcription sur {place}. Désactivé, la touche et le micro restent aux autres apps.",
   "settingsGeneralDictationKey": "Touche de dictée",
   "settingsGeneralDictationPicking": "Appuyez sur {choices} pour choisir la touche à maintenir pendant la dictée. Esc conserve {key}.",
+  "settingsGeneralDictationReplace": "Réécrire les mots approchants",
+  "settingsGeneralDictationReplaceDescription": "Après la transcription, les mots qui ressemblent aux vôtres sont écrits à votre façon. Cela peut aussi changer un mot que vous ne visiez pas.",
   "settingsGeneralDictationRight": "droite",
+  "settingsGeneralDictationWords": "Vos mots",
+  "settingsGeneralDictationWordsDescription": "Les noms et termes que la dictée doit écrire à votre façon, un par ligne. Une liste courte donne de meilleurs résultats.",
+  "settingsGeneralDictationWordsTooLong": {
+    "plural": "count",
+    "one": "La liste est trop longue. Seul le premier {count} mot est utilisé.",
+    "many": "La liste est trop longue. Seuls les {count} premiers mots sont utilisés.",
+    "other": "La liste est trop longue. Seuls les {count} premiers mots sont utilisés."
+  },
   "settingsGeneralFirstMateModel": "Modèle du second",
   "settingsGeneralFirstMateModelAccount": "Modèle et compte du second",
   "settingsGeneralHeading": "Général",
