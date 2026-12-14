@@ -42,11 +42,10 @@ class ProbeA11yJourney : TalkJourney() {
                     Log.i(TAG, "MISS-WAIT round=$round card=$command")
                     SystemClock.sleep((args.getString("missWait")?.toLongOrNull() ?: 5_000L))
                     Log.i(TAG, "after wait found=${has(want)} page=${js(PAGE_STATE)} ${web()}")
-                    // Each nudge is tried only while the words are still missing, cheapest first.
-                    val nudges = listOf(
-                        "invalidate" to { instrumentation.runOnMainSync { shownWeb()?.invalidate() } },
-                        "host-style" to { Log.i(TAG, "host-style js=${js(HOST_STYLE)}") },
-                        "frame-width" to { Log.i(TAG, "frame-width js=${js(FRAME_WIDTH)}") },
+                    // The DOM nudge goes first, since reading Blink's tree over DevTools may itself change it.
+                    val nudges = listOf<Pair<String, () -> Unit>>(
+                        "dom" to { Log.i(TAG, "dom before=${inBody(GROUPS)} nudged=${inBody(NUDGE)}"); Unit },
+                        "blink-tree" to { Log.i(TAG, "blink ${blinkTree(want)}"); Unit },
                     )
                     var healedBy: String? = null
                     for ((name, nudge) in nudges) {
@@ -162,6 +161,48 @@ class ProbeA11yJourney : TalkJourney() {
         return webs.firstOrNull { it.isShown }
     }
 
+    /** Diagnostic only: evaluates `expression` in the shown body's own frame over DevTools. */
+    private fun inBody(expression: String): String = runCatching {
+        devTools { tools, frame ->
+            val world = tools.call("Page.createIsolatedWorld", org.json.JSONObject().put("frameId", frame).put("worldName", "probe"))
+            val context = world.getJSONObject("result").getInt("executionContextId")
+            val answer = tools.call("Runtime.evaluate", org.json.JSONObject().put("expression", expression).put("contextId", context).put("returnByValue", true))
+            answer.optJSONObject("result")?.optJSONObject("result")?.opt("value")?.toString() ?: answer.toString().take(300)
+        }
+    }.getOrElse { "failed: $it" }
+
+    /** Diagnostic only: what Blink's own tree holds for the shown body's frame. */
+    private fun blinkTree(want: String): String = runCatching {
+        devTools { tools, frame ->
+            val nodes = tools.call("Accessibility.getFullAXTree", org.json.JSONObject().put("frameId", frame))
+                .getJSONObject("result").getJSONArray("nodes")
+            var shown = 0
+            var has = false
+            val names = mutableListOf<String>()
+            for (index in 0 until nodes.length()) {
+                val node = nodes.getJSONObject(index)
+                if (node.optBoolean("ignored")) continue
+                shown += 1
+                val name = node.optJSONObject("name")?.optString("value").orEmpty()
+                if (name.startsWith(want)) has = true
+                if (name.isNotBlank() && names.size < 30) names += "${node.optJSONObject("role")?.optString("value")}:${name.take(24)}"
+            }
+            "nodes=${nodes.length()} unignored=$shown has=$has names=$names"
+        }
+    }.getOrElse { "failed: $it" }
+
+    private fun <T> devTools(use: (ProbeDevTools, String) -> T): T {
+        val pages = ProbeDevTools.pages()
+        val listed = (0 until pages.length()).map { pages.getJSONObject(it) }.filter { it.optString("url").contains("/card/") }
+        val page = listed.firstOrNull { it.optString("description").contains("\"visible\":true") } ?: listed.first()
+        val path = "/devtools/" + page.getString("webSocketDebuggerUrl").substringAfter("/devtools/")
+        return ProbeDevTools.open(path).use { tools ->
+            val tree = tools.call("Page.getFrameTree").getJSONObject("result").getJSONObject("frameTree")
+            val frame = tree.getJSONArray("childFrames").getJSONObject(0).getJSONObject("frame").getString("id")
+            use(tools, frame)
+        }
+    }
+
     /** Diagnostic only: runs `script` in the shown card body's host page and returns its JSON answer. */
     private fun js(script: String): String? {
         val latch = java.util.concurrent.CountDownLatch(1)
@@ -180,6 +221,8 @@ class ProbeA11yJourney : TalkJourney() {
             "frames: document.querySelectorAll('iframe').length, " +
             "frame: (() => { const f = document.querySelector('iframe'); return f ? f.style.height + ' ' + f.getBoundingClientRect().height : null })(), " +
             "inner: innerWidth + 'x' + innerHeight})"
+        const val GROUPS = "JSON.stringify([...document.querySelectorAll('fieldset,[role=group],ol,ul')].map(e => e.tagName + '/' + e.children.length + '/' + (e.textContent || '').trim().slice(0, 24)))"
+        const val NUDGE = "(() => { let n = 0; for (const e of document.querySelectorAll('fieldset,[role=group],ol,ul,li,label,details,section,form,div')) { const s = document.createElement('span'); e.appendChild(s); s.remove(); n++ } return n })()"
         const val HOST_STYLE = "(() => { document.body.style.outline = document.body.style.outline ? '' : '1px solid transparent'; return document.body.style.outline })()"
         const val FRAME_WIDTH = "(() => { const f = document.querySelector('iframe'); if (!f) return 'none'; " +
             "f.style.width = 'calc(100% - 1px)'; setTimeout(() => { f.style.width = '' }, 400); return 'narrowed' })()"
