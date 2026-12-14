@@ -203,6 +203,7 @@ export function useFrameController(
             .catch(() => {});
         },
         onAsking: (asking) => specRef.current.onAsking?.(asking),
+        onDictationEscape: () => specRef.current.onDictationEscape?.(),
         onTyping: (typing) => {
           if (typing === undefined) forgetTyping();
           else {

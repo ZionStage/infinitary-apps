@@ -57,6 +57,13 @@ A key the field's own `onKeyDown` prevented sends nothing, and a field with no `
 `TextArea` is `Input`'s look in many lines; a card a panel opens uses the same fields.
 `fieldKeys.test.ts` checks Enter and two other keys under every combination of the four modifiers, composition and repeat in both fields, and `tests/browser/library-field-send.test.tsx` presses them in Chromium.
 
+### Fields that take dictation
+
+A text field in a panel in the rail takes the dictation key's words: with focus in it, a hold or a tap records into it as into the main message (`docs/composer.md`, "Where the words go").
+While it records, the field is read-only and dimmed and the mark row draws under the panel; Esc abandons the recording and keeps the field's words.
+The words land at the field's caret and fire the `input` event typing fires, so an `Input` or `TextArea` whose value the panel keeps in its state hears them with no code of the panel's own.
+A card a panel opens does not offer its fields.
+
 The app's own Tasks and Activity panels are folders built on exactly this library and API (`src/panels/now/`, `src/panels/activity/`; `docs/ui-plugins.md`, "The app's own panels are ordinary folders"), so either is a working example of a panel that lists tasks or lines.
 
 A panel may bring a stylesheet of its own: `import styles from "./board.css"` reads the file as text (the compiler's `board.css.mjs`), which the panel puts in a `<style>`; the lint reads it like any panel file, so a raw color in it is named with its token.

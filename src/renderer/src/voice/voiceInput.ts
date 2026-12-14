@@ -1,3 +1,4 @@
+import { DICTATION_SPACING } from "@shared/dictation";
 import { type RecognizerPlace, WHISPER_SAMPLE_RATE } from "@shared/voiceRecognizer";
 
 /** The sample rate Whisper expects: 16kHz mono. */
@@ -121,8 +122,8 @@ export function isLikelyHallucination(text: string): boolean {
   return STOCK_HALLUCINATIONS.has(normalized);
 }
 
-const OPENING = /[\s([{]/;
-const CLOSING = /[\s.,;:!?)\]}]/;
+const OPENING = new RegExp(DICTATION_SPACING.opening);
+const CLOSING = new RegExp(DICTATION_SPACING.closing);
 
 /**
  * Puts a fresh voice transcript into the draft at the caret (docs/composer.md,

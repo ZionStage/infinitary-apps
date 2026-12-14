@@ -20,8 +20,11 @@ import {
 } from "react";
 import { usePanelKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
+import { VoiceNotice } from "../app/VoiceNotice";
+import { DictationMark } from "../design/voice/VoiceInput";
 import type { PanelCardBodyProps, PanelSource } from "../plugins/contributions";
 import { FrameMount, PANEL_UNRESPONSIVE_LINE } from "../plugins/frames/FrameMount";
+import { type FrameDictation, useFrameDictation } from "../plugins/frames/frameDictation";
 import { focusFrame } from "../plugins/frames/frameFocus";
 import { framePanelActions } from "../plugins/panelActions";
 import { onPanelAsk, onPanelFocus } from "../plugins/panelCards";
@@ -348,6 +351,9 @@ export function FramedPanelBody({ content }: { content: FramedPanelContent }) {
     () => ({ asks: asks.counts, askedBy: asks.via, focus, view, collapsed, keys }),
     [asks, focus, view, collapsed, keys],
   );
+  // The dictation key writes into the panel's text field (docs/composer.md,
+  // "Where the words go"); a draft drawn out of sight never holds focus.
+  const dictation = useFrameDictation(frame);
   return (
     <div
       ref={holder}
@@ -368,6 +374,7 @@ export function FramedPanelBody({ content }: { content: FramedPanelContent }) {
           onAction: (actionId, value) => page.onAction(actionId, value),
           store,
           state,
+          onDictationEscape: dictation.escape,
           onBorn: () => setBorn(true),
           onUnresponsive: () => {
             notePanelStopped(drawn);
@@ -385,6 +392,39 @@ export function FramedPanelBody({ content }: { content: FramedPanelContent }) {
         minAutoHeight={0}
         maxAutoHeight={FRAME_PANEL_MAX_AUTO_HEIGHT}
       />
+      <PanelDictation dictation={dictation} />
+    </div>
+  );
+}
+
+/**
+ * The dictation mark and the voice lines of a panel's text field, under the
+ * panel's frame at its width: the window cannot draw inside the frame, under
+ * the field itself. A body that lays out from its end (`newestLast`) puts
+ * its first child last, so the row says it comes before the frame there.
+ */
+function PanelDictation({ dictation }: { dictation: FrameDictation }) {
+  const { field, recording, transcribing } = dictation;
+  const lines = useShellStore((s) => s.voiceField === field && s.voiceNotice !== null);
+  if (!recording && !transcribing && !lines) return null;
+  return (
+    <div
+      data-panel-dictation=""
+      style={{
+        order: -1,
+        display: "flex",
+        flexDirection: "column",
+        gap: 6,
+        marginTop: "var(--space-2)",
+      }}
+    >
+      <DictationMark
+        recording={recording}
+        transcribing={transcribing}
+        onAbandon={dictation.abandon}
+        onAccept={dictation.accept}
+      />
+      <VoiceNotice width="100%" field={field} />
     </div>
   );
 }

@@ -224,9 +224,18 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
 function insertWords(set: ShellSet, get: ShellGet, text: string): void {
   const field = get().voiceField;
   if (field) {
-    field.insert(text);
+    const placed = field.insert(text);
+    if (placed)
+      void placed.then((taken) => {
+        if (!taken) insertIntoMainMessage(set, text);
+      });
     return;
   }
+  insertIntoMainMessage(set, text);
+}
+
+/** Puts dictated words at the main message's caret, which takes focus. */
+function insertIntoMainMessage(set: ShellSet, text: string): void {
   set((s) => {
     const next = insertVoiceTranscript(s.inputText, s.inputCaret, text);
     return {

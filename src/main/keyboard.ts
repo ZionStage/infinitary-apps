@@ -1,3 +1,4 @@
+import { type DictationKey, dictationKeySchema, type FrameDictationKey } from "@shared/dictation";
 import {
   type AnyCommandId,
   type Bindings,
@@ -338,6 +339,12 @@ export function recordWindowKeys(contents: WebContents, recording: boolean): voi
  * (`inf:keyboard:taken`): Chromium then holds back every key's release until
  * the next key goes down, so the page would otherwise never learn that its
  * dictation key was pressed with another (docs/composer.md, "Voice").
+ *
+ * The page hears no key while focus is in a card's or a panel's frame, so a
+ * dictation key going down or up there is told to it, and so is each key
+ * pressed while one is down (`inf:keyboard:frame-dictation`). The keys still
+ * reach the frame: the page decides whether the press records (docs/
+ * composer.md, "Where the words go").
  */
 export function followWindowCommands(
   win: BrowserWindow,
@@ -360,6 +367,35 @@ export function followWindowCommands(
 ): void {
   const contents = win.webContents;
   let recording = false;
+  /** The dictation key last told down in a frame, until it comes up or the window loses its keys. */
+  let dictationHeld: DictationKey | null = null;
+  const tellDictation = (heard: FrameDictationKey) => {
+    if (!contents.isDestroyed()) contents.send("inf:keyboard:frame-dictation", heard);
+  };
+  /** The page's press ends as if another key came with it: it hears no release now. */
+  const dropDictation = () => {
+    if (dictationHeld) tellDictation({ type: "other", escape: false });
+    dictationHeld = null;
+  };
+  /** The frame focus is in, by its name, or null while the window's own page has it. */
+  const dictationFrame = (): string | null => (recording ? null : focusedFrameName(contents));
+  const frameDictation = (input: Input) => {
+    const code = dictationKeySchema.safeParse(input.code);
+    const frame = dictationFrame();
+    if (code.success) {
+      if (input.type === "keyUp") {
+        if (code.data === dictationHeld) dictationHeld = null;
+        if (frame) tellDictation({ type: "up", code: code.data, frame });
+        return;
+      }
+      if (!frame) return;
+      dictationHeld = code.data;
+      tellDictation({ type: "down", code: code.data, repeat: input.isAutoRepeat, frame });
+      return;
+    }
+    if (input.type === "keyDown" && dictationHeld && frame)
+      tellDictation({ type: "other", escape: input.key === "Escape" });
+  };
   let waiting: {
     first: KeyPress;
     notTyping: boolean;
@@ -405,11 +441,13 @@ export function followWindowCommands(
     witnessed = [];
     sends = [];
     recording = false;
+    dropDictation();
     stopWaiting();
   };
   recorders.set(contents, (on) => {
     witnessed = [];
     sends = [];
+    dropDictation();
     stopWaiting();
     recording = on;
   });
@@ -557,6 +595,7 @@ export function followWindowCommands(
   });
 
   contents.on("before-input-event", (event, input) => {
+    frameDictation(input);
     if (input.type !== "keyDown") return;
     // A key the window pressed for a movement command is the page's alone.
     const pressed = pressedForMoves.get(contents);

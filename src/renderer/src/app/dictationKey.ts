@@ -1,5 +1,6 @@
-import { dictationKeyHoldsShortcuts } from "@shared/dictation";
+import { dictationKeyHoldsShortcuts, type FrameDictationKey } from "@shared/dictation";
 import { flushSync } from "react-dom";
+import { focusedDictationField } from "../voice/dictationFields";
 import { useShellStore } from "./store";
 
 /** A press released sooner is a tap; one held this long is a hold. */
@@ -53,6 +54,13 @@ export function dictationKeyTakenByPointer(): void {
  * which drops it itself (App.tsx). A key the window takes before the page
  * (`onTaken`) is another key too, and so is the window losing focus: the
  * page hears neither, nor the dictation key coming up after them.
+ *
+ * With focus in a frame the page hears no key, so the main process tells it
+ * the dictation key's presses there (`onFrameDictation`). A press in a frame
+ * starts something only while a text field in that frame takes the words
+ * (`focusedDictationField`), or stops a recording that is on; anywhere
+ * else in a frame it does nothing. Its release and the keys pressed with it
+ * count as they do here.
  */
 export function followDictationKey(): () => void {
   let press: Press | null = null;
@@ -71,7 +79,8 @@ export function followDictationKey(): () => void {
     if (!untilHold && !stoppingToggle && dropsRecording)
       flushSync(() => useShellStore.getState().abandonRecording());
   };
-  const down = (event: KeyboardEvent) => {
+  type Heard = Pick<KeyboardEvent, "code" | "key" | "repeat" | "preventDefault">;
+  const down = (event: Heard) => {
     const store = useShellStore.getState();
     if (store.pickingDictationKey) return;
     if (!store.dictation?.enabled) {
@@ -99,11 +108,11 @@ export function followDictationKey(): () => void {
     }
   };
   // Before any field hears the other key, so it finds no recording there.
-  const another = (event: KeyboardEvent) => {
+  const another = (event: Pick<KeyboardEvent, "code" | "key">) => {
     if (press && event.code !== useShellStore.getState().dictation?.key)
       withAnotherKey(event.key !== "Escape");
   };
-  const up = (event: KeyboardEvent) => {
+  const up = (event: Pick<KeyboardEvent, "code" | "preventDefault">) => {
     const store = useShellStore.getState();
     if (!store.dictation?.enabled || store.pickingDictationKey) {
       forget();
@@ -122,6 +131,31 @@ export function followDictationKey(): () => void {
     } else if (performance.now() - ended.at >= HOLD_MS) store.acceptRecording(true);
   };
   const elsewhere = () => withAnotherKey(true);
+  // The key already reached the frame: nothing here can keep it from it.
+  const inFrame = { preventDefault: () => {} };
+  const fromFrame = (heard: FrameDictationKey) => {
+    if (heard.type === "other") {
+      another({ code: "", key: heard.escape ? "Escape" : "" });
+      return;
+    }
+    const key = {
+      ...inFrame,
+      code: heard.code,
+      key: "",
+      repeat: heard.type === "down" && heard.repeat,
+    };
+    if (heard.type === "up") {
+      up(key);
+      return;
+    }
+    another(key);
+    const frame = document.activeElement;
+    if (!(frame instanceof HTMLIFrameElement) || frame.name !== heard.frame) return;
+    // A press there stops a recording that is on, as one here does.
+    const { recording, voiceLimitStop } = useShellStore.getState();
+    if (!recording && !voiceLimitStop && focusedDictationField() === null) return;
+    down(key);
+  };
   takenByPointer = () => {
     if (!press) return;
     const { untilHold, stoppingToggle } = press;
@@ -133,6 +167,7 @@ export function followDictationKey(): () => void {
   window.addEventListener("keyup", up);
   window.addEventListener("blur", elsewhere);
   const stopTaken = window.infinitary.keyboard.onTaken(elsewhere);
+  const stopFrame = window.infinitary.keyboard.onFrameDictation(fromFrame);
   return () => {
     forget();
     takenByPointer = null;
@@ -141,5 +176,6 @@ export function followDictationKey(): () => void {
     window.removeEventListener("keyup", up);
     window.removeEventListener("blur", elsewhere);
     stopTaken();
+    stopFrame();
   };
 }

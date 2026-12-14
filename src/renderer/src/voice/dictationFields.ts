@@ -1,14 +1,19 @@
 /**
  * The fields besides the main message that the dictation key can write into
- * (docs/composer.md, "Voice"): a card's reply, a note's comment and the
- * crewmate's message box offer themselves here while they are on the page,
- * and the one with focus takes the next recording. The voice store holds
- * whichever field that was and names none of them.
+ * (docs/composer.md, "Voice"): a card's reply, a note's comment, the
+ * crewmate's message box and a panel's frame offer themselves here while
+ * they are on the page, and the one with focus takes the next recording. The
+ * voice store holds whichever field that was and names none of them.
  */
 export type DictationField = {
+  /** What holds focus while the field has it: the field, or the frame its text field is in. */
   element: () => HTMLElement | null;
-  /** Puts the words at the field's caret, keeps its focus and puts the caret after them. */
-  insert: (words: string) => void;
+  /**
+   * Puts the words at the field's caret, keeps its focus and puts the caret
+   * after them. A frame's field answers later, false when its document had
+   * no field to take them: the main message takes them instead.
+   */
+  insert: (words: string) => undefined | Promise<boolean>;
 };
 
 const offered = new Set<DictationField>();

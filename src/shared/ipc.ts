@@ -29,7 +29,7 @@ import {
   deviceViewSchema,
   thisMacSchema,
 } from "./devices";
-import { dictationSettingsSchema } from "./dictation";
+import { dictationSettingsSchema, frameDictationKeySchema } from "./dictation";
 import { fmEventSchema } from "./events";
 import { firstMatesViewSchema } from "./firstMates";
 import { forgesViewSchema } from "./forges";
@@ -466,6 +466,8 @@ export const pushContract = {
   // The window took a key for itself, which the page heard nothing of, nor any
   // key's release after it until the next goes down; which key stays unsaid.
   "inf:keyboard:taken": { payload: z.object({}), surface: "host" },
+  // The dictation key pressed in a frame, which the window's page cannot hear.
+  "inf:keyboard:frame-dictation": { payload: frameDictationKeySchema, surface: "host" },
   // The window's keys, whole, after every install.
   "inf:keyboard:keymap": { payload: keymapSnapshotSchema, surface: "host" },
   // A key pressed while Keyboard settings records one.

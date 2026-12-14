@@ -1,0 +1,207 @@
+import { FRAME_BRIDGE_VERSION } from "@shared/plugins/bridge";
+import { frameCsp } from "@shared/plugins/containment";
+import { buildFrameDocument } from "@shared/plugins/frameDocument";
+import { expect, test } from "vitest";
+import { commands, userEvent } from "vitest/browser";
+import { panelStylesheet } from "../../src/renderer/src/plugins/frames/frameStylesheet";
+
+/**
+ * The dictation key writes into a text field inside a panel's frame (docs/
+ * composer.md, "Where the words go"), through the real bridge script and the
+ * real panel stylesheet in a sandboxed frame as the window draws it; the test
+ * plays the host the way FrameController does. While the key records, the
+ * field focus rests on keeps its words on screen, read-only and dimmed; the
+ * words land at its caret by the main message's spacing rule and the body
+ * hears them as typing; a document with no text field in focus says it
+ * placed nothing; an Escape in the field abandons the recording and reaches
+ * nothing in the body.
+ */
+
+const FRAME = "ideas-panel";
+const TITLE = "Ideas";
+
+const BODY = `
+  <input id="idea" type="text" aria-label="Idea">
+  <input id="kept" type="text" aria-label="Kept idea" readonly value="Compost">
+  <button id="add" type="button">Add</button>`;
+
+/** The body's own script: what its field's input events said, and the Escapes it heard. */
+const SCRIPT = `window.heard = { inputs: [], escapes: 0 };
+document.getElementById("idea").addEventListener("input", function (event) {
+  window.heard.inputs.push(event.target.value);
+});
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape") window.heard.escapes += 1;
+});`;
+
+type Heard = { type: string; seq?: number; placed?: boolean; token?: number };
+type BodyHeard = { inputs: string[]; escapes: number };
+type Field = {
+  value: string;
+  caret: number | null;
+  readOnly: boolean;
+  dictating: boolean;
+  opacity: string;
+};
+
+async function scriptHash(script: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(script));
+  return `sha256-${btoa(String.fromCharCode(...new Uint8Array(digest)))}`;
+}
+
+function inFrame<T, A>(read: (argument: A) => T, argument: A): Promise<Awaited<T>> {
+  return commands.evaluateInFrame(FRAME, read.toString(), argument) as Promise<Awaited<T>>;
+}
+
+const bodyHeard = () => inFrame(() => (window as unknown as { heard: BodyHeard }).heard, null);
+
+const field = (id: string) =>
+  inFrame((which: string): Field => {
+    const input = document.getElementById(which) as HTMLInputElement;
+    return {
+      value: input.value,
+      caret: input.selectionStart,
+      readOnly: input.readOnly,
+      dictating: input.hasAttribute("data-inf-dictating"),
+      opacity: getComputedStyle(input).opacity,
+    };
+  }, id);
+
+/** The caret put where a person's arrow keys would leave it. */
+const caretAt = (at: number) =>
+  inFrame((place: number) => {
+    (document.getElementById("idea") as HTMLInputElement).setSelectionRange(place, place);
+  }, at);
+
+/** A panel's body, born and told to draw, with what the host heard from it. */
+async function mounted(): Promise<{ heard: Heard[]; post: (message: object) => void }> {
+  const heard: Heard[] = [];
+  const frame = document.createElement("iframe");
+  frame.name = FRAME;
+  frame.title = TITLE;
+  frame.setAttribute("sandbox", "allow-scripts");
+  frame.style.cssText = "width:320px;height:200px;border:0";
+  let documentId: unknown;
+  const post = (message: object) =>
+    frame.contentWindow?.postMessage(
+      { fm: FRAME_BRIDGE_VERSION, document: documentId, ...message },
+      "*",
+    );
+  addEventListener("message", (event) => {
+    if (event.source !== frame.contentWindow) return;
+    const data = event.data as Heard & { document?: unknown };
+    heard.push(data);
+    if (data.type === "ready") {
+      documentId = data.document;
+      post({ type: "initialize" });
+    }
+  });
+  frame.srcdoc = buildFrameDocument({
+    csp: frameCsp([await scriptHash(SCRIPT)]),
+    theme: "dark",
+    style: panelStylesheet(true),
+    html: BODY,
+    script: SCRIPT,
+  });
+  document.body.replaceChildren(frame);
+  await expect.poll(() => heard.some((message) => message.type === "ready")).toBe(true);
+  await expect.poll(() => inFrame(() => "heard" in window, null)).toBe(true);
+  return { heard, post };
+}
+
+/** Every message the host sent so far was heard: the frame answers a ping only after them. */
+async function caughtUp(heard: Heard[], post: (message: object) => void): Promise<void> {
+  const seq = Math.random();
+  post({ type: "ping", seq });
+  await expect
+    .poll(() => heard.some((message) => message.type === "pong" && message.seq === seq))
+    .toBe(true);
+}
+
+/** The document's answer to the host's `dictate` of that number. */
+async function dictated(heard: Heard[], seq: number): Promise<boolean | undefined> {
+  await expect
+    .poll(() => heard.some((message) => message.type === "dictated" && message.seq === seq))
+    .toBe(true);
+  return heard.find((message) => message.type === "dictated" && message.seq === seq)?.placed;
+}
+
+test("the words land at the field's caret by the main message's spacing while it records read-only, and the field is the body's again after", async () => {
+  const { heard, post } = await mounted();
+  await commands.clickInFrame(TITLE, "#idea", { x: 0.5, y: 0.5 });
+  await userEvent.keyboard("Plant roses");
+  await caretAt("Plant".length);
+
+  post({ type: "dictating", on: true });
+  await caughtUp(heard, post);
+  expect(await field("idea")).toMatchObject({ readOnly: true, dictating: true, opacity: "0.55" });
+  await userEvent.keyboard("x");
+  expect((await field("idea")).value).toBe("Plant roses");
+
+  post({ type: "dictate", seq: 1, words: " a garden on the " });
+  expect(await dictated(heard, 1)).toBe(true);
+  expect(await field("idea")).toMatchObject({
+    value: "Plant a garden on the roses",
+    caret: "Plant a garden on the".length,
+  });
+  expect((await bodyHeard()).inputs.at(-1)).toBe("Plant a garden on the roses");
+
+  post({ type: "dictating", on: false });
+  await caughtUp(heard, post);
+  expect(await field("idea")).toMatchObject({ readOnly: false, dictating: false, opacity: "1" });
+
+  // Once the recording is over, the words come back to the field focus rests on.
+  await caretAt("Plant a garden on the roses".length);
+  await userEvent.keyboard(".");
+  await caretAt("Plant a garden on the roses".length);
+  post({ type: "dictate", seq: 2, words: "by the shed" });
+  expect(await dictated(heard, 2)).toBe(true);
+  expect(await field("idea")).toMatchObject({
+    value: "Plant a garden on the roses by the shed.",
+    caret: "Plant a garden on the roses by the shed".length,
+  });
+});
+
+test("a document with no text field in focus, or only one the body made read-only, places nothing", async () => {
+  const { heard, post } = await mounted();
+  await commands.clickInFrame(TITLE, "#add", { x: 0.5, y: 0.5 });
+  post({ type: "dictating", on: true });
+  post({ type: "dictate", seq: 1, words: "a garden on the roof" });
+  expect(await dictated(heard, 1)).toBe(false);
+  post({ type: "dictating", on: false });
+
+  await commands.clickInFrame(TITLE, "#kept", { x: 0.5, y: 0.5 });
+  post({ type: "dictating", on: true });
+  post({ type: "dictate", seq: 2, words: "a garden on the roof" });
+  expect(await dictated(heard, 2)).toBe(false);
+  post({ type: "dictating", on: false });
+  await caughtUp(heard, post);
+  expect(await field("kept")).toMatchObject({ value: "Compost", readOnly: true, dictating: false });
+  expect(await field("idea")).toMatchObject({ value: "", dictating: false });
+});
+
+test("an Escape in the field that records goes to the host alone, and to the body once it stopped", async () => {
+  const { heard, post } = await mounted();
+  await commands.clickInFrame(TITLE, "#idea", { x: 0.5, y: 0.5 });
+  await userEvent.keyboard("Plant");
+  post({ type: "dictating", on: true });
+  await caughtUp(heard, post);
+
+  // A script's own Escape is not the person's.
+  await inFrame(() => {
+    document
+      .getElementById("idea")
+      ?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  }, null);
+  await userEvent.keyboard("{Escape}");
+  await caughtUp(heard, post);
+  expect(heard.filter((message) => message.type === "dictation-escape")).toHaveLength(1);
+  expect((await bodyHeard()).escapes).toBe(1);
+  expect((await field("idea")).value).toBe("Plant");
+
+  post({ type: "dictating", on: false });
+  await caughtUp(heard, post);
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(async () => (await bodyHeard()).escapes).toBe(2);
+  expect(heard.filter((message) => message.type === "dictation-escape")).toHaveLength(1);
+});

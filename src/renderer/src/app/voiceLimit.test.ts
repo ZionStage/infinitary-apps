@@ -53,7 +53,7 @@ beforeEach(() => {
     removeEventListener: () => {},
     infinitary: {
       voice: { micAccess: async () => ({ access: "granted" }) },
-      keyboard: { onTaken: () => () => {} },
+      keyboard: { onTaken: () => () => {}, onFrameDictation: () => () => {} },
     },
   });
   vi.spyOn(performance, "now").mockImplementation(() => clock);

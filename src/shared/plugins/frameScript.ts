@@ -13,6 +13,7 @@ import {
 import { TASK_KEY_IN_TEXT } from "../taskKeys";
 import { FRAME_BRIDGE_VERSION, FRAME_LOG_NAME_MAX } from "./bridge";
 import { FRAME_ANNOTATION_SCRIPT } from "./frameAnnotationScript";
+import { FRAME_DICTATION_SCRIPT } from "./frameDictationScript";
 import { FRAME_EXPAND_SCRIPT } from "./frameExpandScript";
 import { FRAME_FIND_SCRIPT } from "./frameFindScript";
 import { FRAME_FORM_SCRIPT } from "./frameFormScript";
@@ -341,7 +342,7 @@ ${FRAME_HOLD_SCRIPT}
     morphChildren(document.body, next.content);
   }
 ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
-  document.addEventListener("DOMContentLoaded", function () {
+${FRAME_DICTATION_SCRIPT}  document.addEventListener("DOMContentLoaded", function () {
     if (pendingMarkup === undefined) return;
     var html = pendingMarkup;
     pendingMarkup = undefined;
@@ -985,4 +986,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-96tEUAGU61qsvneHVJrGlzwARFpftVQ0fsUBMa+UgzQ=";
+export const FRAME_BRIDGE_SHA256 = "sha256-n/m5rsN/Q3ngcsYRLsa3oeOq9NBcpP97hP4T3vapvQg=";

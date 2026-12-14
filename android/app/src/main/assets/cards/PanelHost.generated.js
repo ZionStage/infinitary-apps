@@ -233472,6 +233472,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     object({ fm: fmMarker, type: literal("asking"), document: string(), asking: boolean() }),
     /** An Escape nothing in a card body used: the body asks to be left for its card. */
     object({ fm: fmMarker, type: literal("escape"), document: string() }),
+    /** Whether the document placed the words of the host's `dictate` of that number. */
+    object({
+      fm: fmMarker,
+      type: literal("dictated"),
+      document: string(),
+      seq: correlationId,
+      placed: boolean()
+    }),
+    /** An Escape in the text field the dictation key records into, which the bridge kept from the body. */
+    object({ fm: fmMarker, type: literal("dictation-escape"), document: string() }),
     object({
       fm: fmMarker,
       type: literal("task"),
@@ -233645,6 +233655,87 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var annotationStyle = document.createElement('style');
   annotationStyle.textContent = 'body:has([data-inf-target]){padding-block:var(--space-1)}[data-inf-point-lit]{background:var(--accent-dim)!important;border-radius:var(--radius-xs);box-shadow:0 0 0 3px var(--accent-dim),0 0 0 4px var(--line-2)}[data-inf-point-queued]:not(tr),tr[data-inf-point-queued]>:first-child{position:relative}[data-inf-point-queued]:not(tr)::before,tr[data-inf-point-queued]>:first-child::before{content:"";position:absolute;inset-inline-start:calc(-1 * var(--space-1));top:2px;bottom:2px;width:2px;border-radius:2px;background:var(--accent);pointer-events:none}img[data-inf-point-queued]{box-shadow:-4px 0 0 -2px var(--accent)}img[data-inf-point-queued]:dir(rtl){box-shadow:4px 0 0 -2px var(--accent)}::highlight(inf-point),::highlight(inf-point-reveal){background:var(--accent-dim);text-decoration:underline;text-decoration-color:var(--accent)}::highlight(inf-point-queued){text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px}';
   document.head.appendChild(annotationStyle);
+`;
+  const dictationKeySchema = _enum(["AltRight", "MetaRight", "ControlRight"]);
+  object({ enabled: boolean(), key: dictationKeySchema });
+  discriminatedUnion("type", [
+    object({
+      type: literal("down"),
+      code: dictationKeySchema,
+      repeat: boolean(),
+      frame: uuid()
+    }),
+    object({ type: literal("up"), code: dictationKeySchema, frame: uuid() }),
+    object({ type: literal("other"), escape: boolean() })
+  ]);
+  const DICTATION_SPACING = {
+    opening: "[\\s([{]",
+    closing: "[\\s.,;:!?)\\]}]"
+  };
+  const FRAME_DICTATION_SCRIPT = `  var DICTATION_OPENING = new RegExp(${JSON.stringify(DICTATION_SPACING.opening)});
+  var DICTATION_CLOSING = new RegExp(${JSON.stringify(DICTATION_SPACING.closing)});
+  // The text controls whose caret a script can read and move.
+  var DICTATION_INPUTS = /^(text|search|url|tel)$/;
+  var dictation = { field: null };
+  function dictationTakes(node) {
+    if (!node || node.nodeType !== 1 || node.disabled || node.readOnly) return false;
+    if (node.tagName === "TEXTAREA") return true;
+    return node.tagName === "INPUT" && DICTATION_INPUTS.test(node.type);
+  }
+  function dictationFieldInFocus() {
+    var active = document.activeElement;
+    while (active && active.shadowRoot && active.shadowRoot.activeElement) active = active.shadowRoot.activeElement;
+    return dictationTakes(active) ? active : null;
+  }
+  function dictationRelease() {
+    var field = dictation.field;
+    dictation.field = null;
+    if (!field) return;
+    field.readOnly = false;
+    field.removeAttribute("data-inf-dictating");
+  }
+  function dictationHold(on) {
+    dictationRelease();
+    if (!on) return;
+    var field = dictationFieldInFocus();
+    if (!field) return;
+    dictation.field = field;
+    field.readOnly = true;
+    field.setAttribute("data-inf-dictating", "");
+  }
+  function dictationPlace(words) {
+    var spoken = words.trim();
+    if (!spoken) return true;
+    var field = dictation.field && dictation.field.isConnected ? dictation.field : dictationFieldInFocus();
+    if (!field) return false;
+    var value = field.value;
+    var at = field.selectionStart === null ? value.length : Math.min(Math.max(0, field.selectionStart), value.length);
+    var before = value.slice(0, at);
+    var after = value.slice(at);
+    var lead = before === "" || DICTATION_OPENING.test(before.slice(-1)) ? "" : " ";
+    var trail = after !== "" && DICTATION_CLOSING.test(after.charAt(0)) ? "" : " ";
+    var inserted = lead + spoken + trail;
+    field.setRangeText(inserted, at, at, "end");
+    field.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true, inputType: "insertText", data: inserted }));
+    return true;
+  }
+  window.addEventListener("message", function (event) {
+    if (event.source !== parent) return;
+    var data = event.data;
+    if (!data || data.fm !== VERSION || data.document !== documentId) return;
+    if (data.type === "dictating") dictationHold(data.on === true);
+    else if (data.type === "dictate" && typeof data.words === "string" && typeof data.seq === "number")
+      post({ type: "dictated", seq: data.seq, placed: dictationPlace(data.words) });
+  });
+  // Ahead of the body's own keys, so an Escape that abandons reaches nothing else.
+  listen.call(window, "keydown", function (event) {
+    var field = dictation.field;
+    if (!field || event.key !== "Escape" || !event.isTrusted || event.isComposing) return;
+    if (event.composedPath().indexOf(field) < 0) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    post({ type: "dictation-escape" });
+  }, true);
 `;
   const FRAME_EXPAND_SCRIPT = `  var expandable = function () { return Array.prototype.slice.call(document.querySelectorAll("[data-inf-expand]")); };
   // inf.expand: false when the host opens none or the state is too large.
@@ -236760,7 +236851,7 @@ ${FRAME_HOLD_SCRIPT}
     morphChildren(document.body, next.content);
   }
 ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
-  document.addEventListener("DOMContentLoaded", function () {
+${FRAME_DICTATION_SCRIPT}  document.addEventListener("DOMContentLoaded", function () {
     if (pendingMarkup === undefined) return;
     var html = pendingMarkup;
     pendingMarkup = undefined;
@@ -237397,7 +237488,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-96tEUAGU61qsvneHVJrGlzwARFpftVQ0fsUBMa+UgzQ=";
+  const FRAME_BRIDGE_SHA256 = "sha256-n/m5rsN/Q3ngcsYRLsa3oeOq9NBcpP97hP4T3vapvQg=";
   const APP_FRAME_SCHEME = "app-frame";
   const FILE_VIEW_KEYS = [
     "Escape",
@@ -248579,6 +248670,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     questionSeq = 0;
     questioning;
     collecting = /* @__PURE__ */ new Map();
+    dictateSeq = 0;
+    /** Each `dictate` waiting on the document's answer, by its number. */
+    dictating = /* @__PURE__ */ new Map();
     get isReady() {
       return this.ready;
     }
@@ -248859,6 +248953,13 @@ ${FRAME_KEYBOARD_SCRIPT}
         case "escape":
           if (message.document === this.documentId) this.spec.onEscape?.();
           return;
+        case "dictated":
+          this.dictating.get(message.seq)?.(message.placed);
+          this.dictating.delete(message.seq);
+          return;
+        case "dictation-escape":
+          if (message.document === this.documentId) this.spec.onDictationEscape?.();
+          return;
         case "link":
           this.spec.onLink?.(message.href);
           return;
@@ -249108,6 +249209,37 @@ ${FRAME_KEYBOARD_SCRIPT}
       this.port.post({ fm: V, type: "focus" });
     }
     /**
+     * Whether the dictation key records into the text field focus rests on in
+     * the document (docs/composer.md, "Where the words go"): the bridge keeps
+     * that field from typing while it records, and gives it back after.
+     */
+    setDictating(on) {
+      if (this.disposed || !this.ready || this.documentId === void 0) return;
+      this.port.post({ fm: V, type: "dictating", document: this.documentId, on });
+    }
+    /**
+     * Words the dictation key heard, for the document's text field: true once
+     * the bridge placed them at its caret; false when it had no field to take
+     * them, or the document is gone. A slow document is waited for, since
+     * words placed after a give-up would land twice.
+     */
+    dictate(words2) {
+      if (this.disposed || !this.ready || this.documentId === void 0)
+        return Promise.resolve(false);
+      this.dictateSeq += 1;
+      const seq = this.dictateSeq;
+      const document2 = this.documentId;
+      return new Promise((resolve) => {
+        this.dictating.set(seq, resolve);
+        this.port.post({ fm: V, type: "dictate", document: document2, seq, words: words2 });
+      });
+    }
+    /** Every `dictate` still waiting has no document left to answer it. */
+    dropDictations() {
+      for (const resolve of this.dictating.values()) resolve(false);
+      this.dictating.clear();
+    }
+    /**
      * Starts visual or cursor mode in the body, leaves visual to cursor, or
      * ends it with its selection cleared (docs/keyboard.md, "Selecting words by keys").
      * Only the host starts it.
@@ -249191,6 +249323,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       this.questioning?.resolve(void 0);
       for (const resolve of this.collecting.values()) resolve(void 0);
       this.collecting.clear();
+      this.dropDictations();
       for (const heard of this.hearing.values()) heard();
       this.disarmWatchdog();
       this.dropSubscriptions();
@@ -249271,6 +249404,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     }
     retireDocument() {
       this.revealing?.resolve(void 0);
+      this.dropDictations();
       if (!this.documentId) return;
       this.spec.onTyping?.(void 0);
       this.spec.onAsking?.(void 0);
@@ -249842,6 +249976,9 @@ a:hover {
   }
   /* The window's own focus ring (design/styles.css), for a control in the panel. */
   :where(:focus-visible) { outline: none; box-shadow: var(--focus-ring); }
+  /* A text field the dictation key records into keeps its words on screen,
+     dimmed as the window's own fields are; above the field's inline style. */
+  [data-inf-dictating] { opacity: 0.55 !important; }
 `;
   let cachedPanel;
   const PANEL_AUTO_HEIGHT_STYLE = "html { overflow-y: hidden; }";

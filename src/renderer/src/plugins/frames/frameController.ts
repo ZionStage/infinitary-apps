@@ -228,6 +228,12 @@ export type FrameMountSpec = {
   /** Display only; undefined forgets the document's last report. */
   onTyping?: (typing: boolean | undefined) => void;
   /**
+   * An Escape in the text field the dictation key records into (docs/
+   * composer.md, "Where the words go"): the bridge kept it from the body,
+   * and the mount abandons that recording.
+   */
+  onDictationEscape?: () => void;
+  /**
    * The send key the document offers back, asking to send or not; the mount
    * hands it to the main process, which alone says whether it sends.
    */
@@ -517,6 +523,9 @@ export class FrameController {
   private questionSeq = 0;
   private questioning?: { seq: number; resolve: (where: FrameQuestioned | undefined) => void };
   private readonly collecting = new Map<number, (answers: FrameAnswers | undefined) => void>();
+  private dictateSeq = 0;
+  /** Each `dictate` waiting on the document's answer, by its number. */
+  private readonly dictating = new Map<number, (placed: boolean) => void>();
 
   constructor(
     spec: FrameMountSpec,
@@ -884,6 +893,13 @@ export class FrameController {
       case "escape":
         if (message.document === this.documentId) this.spec.onEscape?.();
         return;
+      case "dictated":
+        this.dictating.get(message.seq)?.(message.placed);
+        this.dictating.delete(message.seq);
+        return;
+      case "dictation-escape":
+        if (message.document === this.documentId) this.spec.onDictationEscape?.();
+        return;
       case "link":
         this.spec.onLink?.(message.href);
         return;
@@ -1174,6 +1190,40 @@ export class FrameController {
   }
 
   /**
+   * Whether the dictation key records into the text field focus rests on in
+   * the document (docs/composer.md, "Where the words go"): the bridge keeps
+   * that field from typing while it records, and gives it back after.
+   */
+  setDictating(on: boolean): void {
+    if (this.disposed || !this.ready || this.documentId === undefined) return;
+    this.port.post({ fm: V, type: "dictating", document: this.documentId, on });
+  }
+
+  /**
+   * Words the dictation key heard, for the document's text field: true once
+   * the bridge placed them at its caret; false when it had no field to take
+   * them, or the document is gone. A slow document is waited for, since
+   * words placed after a give-up would land twice.
+   */
+  dictate(words: string): Promise<boolean> {
+    if (this.disposed || !this.ready || this.documentId === undefined)
+      return Promise.resolve(false);
+    this.dictateSeq += 1;
+    const seq = this.dictateSeq;
+    const document = this.documentId;
+    return new Promise((resolve) => {
+      this.dictating.set(seq, resolve);
+      this.port.post({ fm: V, type: "dictate", document, seq, words });
+    });
+  }
+
+  /** Every `dictate` still waiting has no document left to answer it. */
+  private dropDictations(): void {
+    for (const resolve of this.dictating.values()) resolve(false);
+    this.dictating.clear();
+  }
+
+  /**
    * Starts visual or cursor mode in the body, leaves visual to cursor, or
    * ends it with its selection cleared (docs/keyboard.md, "Selecting words by keys").
    * Only the host starts it.
@@ -1282,6 +1332,7 @@ export class FrameController {
     this.questioning?.resolve(undefined);
     for (const resolve of this.collecting.values()) resolve(undefined);
     this.collecting.clear();
+    this.dropDictations();
     for (const heard of this.hearing.values()) heard();
     this.disarmWatchdog();
     this.dropSubscriptions();
@@ -1369,6 +1420,7 @@ export class FrameController {
 
   private retireDocument(): void {
     this.revealing?.resolve(undefined);
+    this.dropDictations();
     if (!this.documentId) return;
     this.spec.onTyping?.(undefined);
     this.spec.onAsking?.(undefined);

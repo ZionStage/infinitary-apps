@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "panel-field-dictation",
+      "kind": "feature",
+      "area": "other",
+      "title": "Talk into a text field in a panel of your own",
+      "body": "With the caret in a text field of a panel your first mate built for you, such as a new idea in a to-do panel, press or hold the dictation key to talk into it. The field dims while it listens, your words land where the caret was, and Esc stops listening and keeps what the field already held.",
+      "picture": {
+        "dark": "panel-field-dictation-dark.webp",
+        "light": "panel-field-dictation-light.webp",
+        "alt": "An Ideas panel whose field is dimmed while the dictation key records into it, with the waveform and its stop and accept buttons under the panel"
+      },
+      "noDocsSite": "The docs site describes dictation only in the message box, not in the other fields that already take it, such as a card's reply; a panel's text field joins those.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

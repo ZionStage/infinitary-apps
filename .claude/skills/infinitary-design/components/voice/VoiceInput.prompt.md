@@ -132,6 +132,8 @@ The transcript lands at that field's caret by the same spacing rule, and the car
 The quiet notice strip's voice lines - the download consent and progress, microphone access, errors - hang under that field too, at its width, below the mark; the main input carries them only when the recording is its own.
 A field that leaves the page while its recording runs hands the recording to the main input: the words land there and the strip moves under it, so nothing said is lost.
 Each field keeps its own limit: a transcript is never cut to fit; past the limit the field shows its count and the too-long sentence and sends nothing until trimmed.
+A text field inside a person's own panel takes the words the same way: the field dims to 55% and turns read-only, and the mark and the voice lines hang under the panel's frame, at the panel's width, a `--space-2` gap above them.
+With focus on anything else inside a panel's or a card's frame, the key records nothing.
 With focus anywhere else, the main input records as above.
 
 Trim: whitespace alone is empty - no send control, and Enter does nothing.

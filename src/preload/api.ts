@@ -278,6 +278,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       onCommand: (listener) => subscribe("inf:keyboard:command", listener),
       onMove: (listener) => subscribe("inf:keyboard:move", listener),
       onTaken: (listener) => subscribe("inf:keyboard:taken", () => listener()),
+      onFrameDictation: (listener) => subscribe("inf:keyboard:frame-dictation", listener),
       run: (command) => invoke("inf:keyboard:run", command),
       keymap: () => invoke("inf:keyboard:keymap"),
       onKeymap: (listener) => subscribe("inf:keyboard:keymap", listener),

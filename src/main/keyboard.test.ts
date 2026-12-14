@@ -210,6 +210,83 @@ describe("shellCommands", () => {
   });
 });
 
+describe('the dictation key in a frame (docs/composer.md, "Where the words go")', () => {
+  /** A panel's frame, named as the window names every frame it mounts. */
+  const PANEL = "0f9b2c64-4a8e-4d3b-9c1e-6b7a5d2e8f10";
+  const told = (sent: unknown[][]) =>
+    sent
+      .filter(([channel]) => channel === "inf:keyboard:frame-dictation")
+      .map(([, heard]) => heard);
+
+  it("tells the page the key going down and up in the frame, and leaves the key to the frame", () => {
+    const { win, type, sent, focusFrame } = windowWithKeys();
+    followWindowCommands(win, recordingHandlers().handlers);
+    focusFrame(PANEL);
+    expect(type({ key: "Alt", code: "AltRight", alt: true })).toBe(false);
+    expect(type({ key: "Alt", code: "AltRight", alt: true, isAutoRepeat: true })).toBe(false);
+    expect(type({ type: "keyUp", key: "Alt", code: "AltRight" })).toBe(false);
+    expect(told(sent)).toEqual([
+      { type: "down", code: "AltRight", repeat: false, frame: PANEL },
+      { type: "down", code: "AltRight", repeat: true, frame: PANEL },
+      { type: "up", code: "AltRight", frame: PANEL },
+    ]);
+  });
+
+  it("tells each key pressed while the dictation key is down, naming Escape, and none after it comes up", () => {
+    const { win, type, sent, focusFrame } = windowWithKeys();
+    followWindowCommands(win, recordingHandlers().handlers);
+    focusFrame(PANEL);
+    type({ key: "a", code: "KeyA" });
+    type({ key: "Control", code: "ControlRight", control: true });
+    type({ key: "c", code: "KeyC", control: true });
+    type({ key: "Escape", code: "Escape", control: true });
+    type({ type: "keyUp", key: "Control", code: "ControlRight" });
+    type({ key: "b", code: "KeyB" });
+    expect(told(sent)).toEqual([
+      { type: "down", code: "ControlRight", repeat: false, frame: PANEL },
+      { type: "other", escape: false },
+      { type: "other", escape: true },
+      { type: "up", code: "ControlRight", frame: PANEL },
+    ]);
+  });
+
+  it("tells the page its press ended when the window loses focus with the key down", () => {
+    const { win, type, sent, focusFrame, blur } = windowWithKeys();
+    followWindowCommands(win, recordingHandlers().handlers);
+    focusFrame(PANEL);
+    type({ key: "Meta", code: "MetaRight", meta: true });
+    blur();
+    blur();
+    expect(told(sent)).toEqual([
+      { type: "down", code: "MetaRight", repeat: false, frame: PANEL },
+      { type: "other", escape: false },
+    ]);
+  });
+
+  it("tells nothing while the window's own page holds focus, which hears the key itself", () => {
+    const { win, type, sent, focusFrame, focusPage } = windowWithKeys();
+    followWindowCommands(win, recordingHandlers().handlers);
+    type({ key: "Alt", code: "AltRight", alt: true });
+    type({ key: "a", code: "KeyA" });
+    type({ type: "keyUp", key: "Alt", code: "AltRight" });
+    focusFrame(PANEL);
+    type({ key: "Alt", code: "AltLeft", alt: true });
+    focusPage();
+    type({ key: "Alt", code: "AltRight", alt: true });
+    expect(told(sent)).toEqual([]);
+  });
+
+  it("tells nothing while Keyboard settings records a key", () => {
+    const { win, contents, type, sent, focusFrame } = windowWithKeys();
+    followWindowCommands(win, recordingHandlers().handlers);
+    focusFrame(PANEL);
+    recordWindowKeys(contents, true);
+    type({ key: "Alt", code: "AltRight", alt: true });
+    type({ type: "keyUp", key: "Alt", code: "AltRight" });
+    expect(told(sent)).toEqual([]);
+  });
+});
+
 describe("two-key shortcuts", () => {
   afterEach(() => vi.useRealTimers());
   const keys = {

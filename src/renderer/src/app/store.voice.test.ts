@@ -291,4 +291,30 @@ describe("a recording into the field that has focus", () => {
       focusRequest: 3,
     });
   });
+
+  // A panel's frame answers later whether its document had a text field to
+  // take the words: nothing said is lost when it had none.
+  it("hands the words to the main message when a frame's field answers it took none", async () => {
+    insert.mockResolvedValueOnce(false);
+    state().startRecording();
+    await settle();
+    state().acceptRecording(true);
+    transcribed.resolve("and the docs");
+    await settle();
+
+    expect(insert).toHaveBeenCalledWith("and the docs");
+    expect(state()).toMatchObject({ inputText: "Fix the build and the docs ", focusRequest: 3 });
+  });
+
+  it("leaves the main message alone when a frame's field answers it took the words", async () => {
+    insert.mockResolvedValueOnce(true);
+    state().startRecording();
+    await settle();
+    state().acceptRecording(true);
+    transcribed.resolve("and the docs");
+    await settle();
+
+    expect(insert).toHaveBeenCalledWith("and the docs");
+    expect(state()).toMatchObject({ inputText: "Fix the build", focusRequest: 2 });
+  });
 });

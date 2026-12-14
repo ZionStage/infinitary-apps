@@ -569,6 +569,16 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
   z.object({ fm: fmMarker, type: z.literal("asking"), document: z.string(), asking: z.boolean() }),
   /** An Escape nothing in a card body used: the body asks to be left for its card. */
   z.object({ fm: fmMarker, type: z.literal("escape"), document: z.string() }),
+  /** Whether the document placed the words of the host's `dictate` of that number. */
+  z.object({
+    fm: fmMarker,
+    type: z.literal("dictated"),
+    document: z.string(),
+    seq: correlationId,
+    placed: z.boolean(),
+  }),
+  /** An Escape in the text field the dictation key records into, which the bridge kept from the body. */
+  z.object({ fm: fmMarker, type: z.literal("dictation-escape"), document: z.string() }),
   z.object({
     fm: fmMarker,
     type: z.literal("task"),
@@ -828,6 +838,24 @@ export type HostMessage =
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "expanded"; index: number; state: string }
   /** The host just gave the frame focus back: the element that last had it takes it again. */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "focus" }
+  /**
+   * The dictation key records (`on`) into the text field focus rests on, or
+   * stopped (docs/composer.md, "Where the words go"): the bridge holds that
+   * field read-only and marked `data-inf-dictating` until it stops.
+   */
+  | { fm: typeof FRAME_BRIDGE_VERSION; type: "dictating"; document: string; on: boolean }
+  /**
+   * Words the dictation key heard: the bridge places them at the caret of the
+   * field it holds, or of the text field focus rests on, by the main
+   * message's spacing rule, and answers `dictated` with the same number.
+   */
+  | {
+      fm: typeof FRAME_BRIDGE_VERSION;
+      type: "dictate";
+      document: string;
+      seq: number;
+      words: string;
+    }
   /**
    * A movement command's key (docs/keyboard.md, "Moving by a key of your
    * own"): pressed on the focused element, and done the browser's way when

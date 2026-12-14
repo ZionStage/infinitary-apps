@@ -11,7 +11,11 @@ let report: { frame: HTMLIFrameElement; typing: boolean } | undefined;
 const changes = new EventTarget();
 const publish = () => changes.dispatchEvent(new Event("change"));
 
-/** The mount already checked source and document. The word cannot affect keyboard routing. */
+/**
+ * The mount already checked source and document. The word shows the
+ * Continue writing hint and offers the frame to the dictation key
+ * (`frameTyping`); it cannot affect keyboard routing.
+ */
 export function reportFrameTyping(frame: HTMLIFrameElement, typing: boolean | undefined): void {
   if (typing === undefined) {
     if (report?.frame !== frame) return;
@@ -21,6 +25,14 @@ export function reportFrameTyping(frame: HTMLIFrameElement, typing: boolean | un
     report = { frame, typing };
   }
   publish();
+}
+
+/**
+ * Whether `frame`, holding focus now, last said focus in it rests on a
+ * control that takes typing: undefined when it said nothing since focus came.
+ */
+export function frameTyping(frame: HTMLIFrameElement): boolean | undefined {
+  return report?.frame === frame ? report.typing : undefined;
 }
 
 export function shouldShowTypingMark(state: {

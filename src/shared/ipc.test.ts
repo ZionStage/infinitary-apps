@@ -472,6 +472,8 @@ describe("ipc contract", () => {
       // INF-3547's accepted plan, piece 2: a movement key handed to the frame holding focus.
       "inf:keyboard:move",
       "inf:keyboard:taken",
+      // The dictation key pressed in a panel's frame, for the panel's own text field.
+      "inf:keyboard:frame-dictation",
       "inf:keyboard:keymap",
       "inf:keyboard:recorded",
       "inf:keyboard:reminders",

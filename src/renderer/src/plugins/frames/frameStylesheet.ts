@@ -685,6 +685,9 @@ export const PANEL_BASE_STYLE = `
   }
   /* The window's own focus ring (design/styles.css), for a control in the panel. */
   :where(:focus-visible) { outline: none; box-shadow: var(--focus-ring); }
+  /* A text field the dictation key records into keeps its words on screen,
+     dimmed as the window's own fields are; above the field's inline style. */
+  [data-inf-dictating] { opacity: 0.55 !important; }
 `;
 
 let cachedPanel: string | undefined;
