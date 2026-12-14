@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { checkOrder, everyOrder } from "../../../tests/helpers/trialOrders";
 import { windowsWatcherScript } from "./updateTrial";
-import { startOutsideTask, unpackWindowsCopy, windowsCopiesOf } from "./windowsCopy";
+import { startOutsideTask, unpackWindowsCopy, windowsCopiesOf, windowsCopiesRoot } from "./windowsCopy";
+import { keepOwnerOnly, powerShellAccess } from "../storage/ownerOnly";
 
 /**
  * A Windows PC's own copy under the real Windows (INF-12171's plan, "Give the
@@ -128,6 +129,11 @@ describe.runIf(process.platform === "win32")("a Windows PC's own copy under Wind
     const zip = join(scratchDir("windows-zip-out-"), "Infinitary.zip");
     execFileSync(copies.tar, ["-a", "-c", "-f", zip, "-C", from, "Infinitary.exe", "resources"]);
 
+    const root = windowsCopiesRoot(copies, "dev");
+    console.log("DIAG before", JSON.stringify(await powerShellAccess({ set: [], read: [localAppData] })));
+    const diag = await keepOwnerOnly([root]);
+    console.log("DIAG kept", JSON.stringify(diag.kept));
+    console.log("DIAG after", JSON.stringify(await powerShellAccess({ set: [], read: [root] })));
     const exe = await unpackWindowsCopy(copies, "dev", join(scratchDir("work-"), "work"), zip);
 
     expect(dirname(dirname(exe))).toBe(join(localAppData, "InfinitaryWorkDev"));
