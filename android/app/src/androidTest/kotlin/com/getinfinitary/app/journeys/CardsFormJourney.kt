@@ -20,9 +20,10 @@ import java.util.regex.Pattern
  * The `cards-form` part (scripts/android-test-plan.ts), what the iPhone's `testCardForm` checks: a card's body runs
  * inside its boundary, where an effect, the network, its parent and native code all refuse it and a press that tries
  * to leave the card goes nowhere; the card's own controls keep a full touch area; the default choice waits for the
- * required answer; a sideways swipe on the head or the body changes cards, while a drag on the body's own slider moves
- * the slider and an upward drag leaves the card where it is; a held press on a choice's words picks it; and the
- * answers and the staged value given before paging away and back leave together with the choice.
+ * required answer; a sideways swipe on the head or the body changes cards, while a sideways drag on the body's own slider
+ * moves the slider, one straight up from it scrolls the card and leaves the slider as it was, and an upward drag leaves
+ * the card where it is; a held press on a choice's words picks it; and the answers and the staged value given before
+ * paging away and back leave together with the choice.
  *
  * Data: the disposable test home's cards fixture: the harbour choice with its required question, slider and staged
  * chart, the chart card and the tide note. Completion: the computer records the choice with North Basin and the
@@ -94,7 +95,36 @@ class CardsFormJourney : Journey() {
         device.waitForIdle()
         assertEquals("A drag on the body's slider changed cards\n${dump()}", choiceColumn, shownColumn()?.resourceName)
         assertEquals("A drag on the body's slider changed cards\n${dump()}", shownPlace, place())
-        requireVisible(By.text(Pattern.compile("Chart depth (?!8$)\\d+")), "the slider at a new depth after the drag", 2_000)
+        val moved = requireVisible(By.text(Pattern.compile("Chart depth (?!8$)\\d+")), "the slider at a new depth after the drag", 2_000).text
+        // A drag straight up that starts on the slider at 80%, away from where the drag above left it, scrolls the card
+        // and leaves the slider at its new depth, as on the iPhone, whose slider takes only a drag that starts on its thumb.
+        val track = reveal(By.clazz("android.widget.SeekBar"), "the body's Chart depth slider after the drag").visibleBounds
+        val unscrolled = shownWords(shownColumn() ?: throw AssertionError("The choice has no column\n${dump()}"))
+        val up = track.left + track.width() * 8 / 10
+        // Diagnostic only: the same drag up as stop-motion frames.
+        val ui = instrumentation.uiAutomation
+        val downAt = SystemClock.uptimeMillis()
+        fun touch(action: Int, x: Int, y: Int) {
+            val event = android.view.MotionEvent.obtain(downAt, SystemClock.uptimeMillis(), action, x.toFloat(), y.toFloat(), 0)
+            event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+            ui.injectInputEvent(event, true)
+            event.recycle()
+        }
+        var frame = 0
+        fun shot() { device.executeShellCommand("screencap -p /sdcard/Movies/up-%02d.png".format(frame++)) }
+        shot()
+        touch(android.view.MotionEvent.ACTION_DOWN, up, track.centerY())
+        shot()
+        (1..12).forEach { touch(android.view.MotionEvent.ACTION_MOVE, up, track.centerY() - 200 * it / 12); shot() }
+        touch(android.view.MotionEvent.ACTION_UP, up, track.centerY() - 200)
+        repeat(3) { shot() }
+        device.waitForIdle()
+        shot()
+        device.waitForIdle()
+        assertTrue("A drag up from the slider left the card unscrolled\n${dump()}", shownColumn()?.let { shownWords(it) } != unscrolled)
+        assertEquals("A drag up from the slider changed cards\n${dump()}", choiceColumn, shownColumn()?.resourceName)
+        val after = reveal(By.text(Pattern.compile("Chart depth \\d+")), "the slider's depth after a drag up from it").text
+        assertEquals("A drag up from the slider set its value\n${dump()}", moved, after)
         val row = requireVisible(By.res("card-row"), "the card row").visibleBounds
         device.swipe(row.centerX(), row.top + row.height() * 6 / 10, row.centerX() - 30, row.top + row.height() * 6 / 10 - 160, 40)
         device.waitForIdle()
@@ -184,8 +214,8 @@ class CardsFormJourney : Journey() {
 
     /**
      * Drags the shown card one step in `direction`, answering false once nothing on it moved. The drag runs down the
-     * card's own margin, beside the body: Chromium sets a range input to wherever a touch lands on it, so a drag through
-     * the body would move its slider, and a vertical drag never pages the row.
+     * card's own margin, beside the body, so it lands on none of the body's controls, whose scripts hear a touch that
+     * does, and a vertical drag never pages the row.
      */
     private fun scrollCard(direction: Direction): Boolean {
         val column = shownColumn() ?: return false

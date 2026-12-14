@@ -250,9 +250,9 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: node scripts/android-journeys.ts "$CLASSES"
+          script: node scripts/android-journeys.ts "$CLASSES"; s=$?; mkdir -p android/app/build/journey-results/frames; adb pull /sdcard/Movies/ android/app/build/journey-results/frames/; exit $s
       - name: Keep the failed journeys' reports
-        if: ${{ failure() }}
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ${{ format('android-journeys-job-{0}', matrix.number) }}
