@@ -1,10 +1,15 @@
 package com.getinfinitary.app.journeys
 
 import android.graphics.Rect
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -19,9 +24,10 @@ import org.junit.runner.RunWith
  * an issue as a duplicate, keep it open or ask its reporter, the crew's pick Close it; then `run-card-leave` closes the
  * first row's task and `run-card-revise` revises the last row's own card. Completion: the phone draws every row's
  * question; after each step every row shows, and the computer's draft holds, exactly that row's own pick; the second
- * row's pick stays on it once the first row has left; the last row's pick clears once its own card changed; and Send my
- * picks answers each remaining row's own card with its pick, which its task keeps as the captain's words and its
- * crewmate is told.
+ * row's pick stays on it once the first row has left, and the card drawn again without that row leaves the keyboard down
+ * (INF-11812: a body drawn again after a tap on it handed its focus to the reply field, which raised the keyboard); the
+ * last row's pick clears once its own card changed; and Send my picks answers each remaining row's own card with its
+ * pick, which its task keeps as the captain's words and its crewmate is told.
  */
 @RunWith(AndroidJUnit4::class)
 class CardsRunJourney : Journey() {
@@ -54,6 +60,7 @@ class CardsRunJourney : Journey() {
         home("run-card-leave")
         if (!waitUntil(15_000) { !drawn(questions[0]) }) fail("The first row is still drawn after its task closed\n${tree()}")
         picks(listOf(keep, ask), "502.keep_503.ask")
+        assertFalse("The run card drawn again without the first row raised the keyboard\n${tree()}", keyboardShown())
         picture("run-card-after-a-row-left")
 
         home("run-card-revise")
@@ -118,6 +125,16 @@ class CardsRunJourney : Journey() {
                 node.bounds.centerY() in radio.bounds.top..radio.bounds.bottom
         }
         return (listOf(radio.label) + beside.map { it.label }.filterNot { radio.label.contains(it) }).joinToString(" ")
+    }
+
+    /** Whether the soft keyboard shows over the app's window, as the window's own insets read it. */
+    private fun keyboardShown(): Boolean {
+        var shown = false
+        instrumentation.runOnMainSync {
+            val activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).firstOrNull() ?: return@runOnMainSync
+            shown = ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+        }
+        return shown
     }
 
     private fun radios(): List<CardNode> = CardNodes.read(instrumentation).filter { it.className == "RadioButton" }
