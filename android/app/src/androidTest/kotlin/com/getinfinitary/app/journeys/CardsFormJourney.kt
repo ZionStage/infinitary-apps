@@ -101,7 +101,25 @@ class CardsFormJourney : Journey() {
         val track = reveal(By.clazz("android.widget.SeekBar"), "the body's Chart depth slider after the drag").visibleBounds
         val unscrolled = shownWords(shownColumn() ?: throw AssertionError("The choice has no column\n${dump()}"))
         val up = track.left + track.width() * 8 / 10
-        device.swipe(up, track.centerY(), up, track.centerY() - 200, 40)
+        // Diagnostic only: the same drag up as stop-motion frames.
+        val ui = instrumentation.uiAutomation
+        val downAt = SystemClock.uptimeMillis()
+        fun touch(action: Int, x: Int, y: Int) {
+            val event = android.view.MotionEvent.obtain(downAt, SystemClock.uptimeMillis(), action, x.toFloat(), y.toFloat(), 0)
+            event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+            ui.injectInputEvent(event, true)
+            event.recycle()
+        }
+        var frame = 0
+        fun shot() { device.executeShellCommand("screencap -p /sdcard/Movies/up-%02d.png".format(frame++)) }
+        shot()
+        touch(android.view.MotionEvent.ACTION_DOWN, up, track.centerY())
+        shot()
+        (1..12).forEach { touch(android.view.MotionEvent.ACTION_MOVE, up, track.centerY() - 200 * it / 12); shot() }
+        touch(android.view.MotionEvent.ACTION_UP, up, track.centerY() - 200)
+        repeat(3) { shot() }
+        device.waitForIdle()
+        shot()
         device.waitForIdle()
         assertTrue("A drag up from the slider left the card unscrolled\n${dump()}", shownColumn()?.let { shownWords(it) } != unscrolled)
         assertEquals("A drag up from the slider changed cards\n${dump()}", choiceColumn, shownColumn()?.resourceName)
