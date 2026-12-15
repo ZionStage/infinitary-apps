@@ -1296,6 +1296,21 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "never met: one model request takes four pictures (`oneRequestOfRows`); the rest go in the next",
     ),
   },
+  "src/shared/voiceRecognizer.ts": {
+    PRIOR_TEXT_MAX_TOKENS: outside(
+      "Whisper takes half its 448-token decoder window as prior text: a longer list keeps its end, and the person shortens it to have every word read",
+    ),
+  },
+  // The list is read as Whisper's prior text, 223 tokens at most, and each word costs
+  // at least two of them with its comma.
+  "src/shared/wordList.ts": {
+    WORD_LIST_MAX_WORDS: outside(
+      "the field says how many words are used; the person removes words dictation already spells",
+    ),
+    WORD_LIST_MAX_CHARS: outside(
+      "the field says how many words are used; the person removes words dictation already spells",
+    ),
+  },
   "src/shared/voice.ts": {
     VOICE_CLIP_MAX_SAMPLES: physical("never met: capture stops at 120 s; past it, refused as too long"),
   },

@@ -13,7 +13,7 @@ export const WORD_LIST_MAX_CHARS = 500;
 export const wordListSchema = z
   .array(z.string().max(WORD_LIST_MAX_CHARS))
   .max(WORD_LIST_MAX_WORDS)
-  .refine((words) => words.join("").length <= WORD_LIST_MAX_CHARS, "The word list is too long.");
+  .refine((words) => words.join("").length <= WORD_LIST_MAX_CHARS);
 
 export const vocabularySchema = z.object({ words: wordListSchema, replace: z.boolean() });
 

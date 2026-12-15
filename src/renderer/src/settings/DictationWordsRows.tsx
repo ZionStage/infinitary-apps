@@ -10,7 +10,9 @@ import { useSettingSave } from "./useSettingSave";
 /** Settings → General, under Dictation: the person's own words, and whether near misses are rewritten. */
 export function DictationWordsRows() {
   const dictation = useShellStore((s) => s.dictation);
-  const { words, replace } = dictation ? dictationVocabulary(dictation) : { words: [], replace: false };
+  const { words, replace } = dictation
+    ? dictationVocabulary(dictation)
+    : { words: [], replace: false };
   const saved = words.join("\n");
   // What the field holds while it differs from the saved list; null shows the list.
   const [typed, setTyped] = useState<string | null>(null);

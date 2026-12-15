@@ -74,7 +74,6 @@ import type {
   ThisMac,
 } from "./devices";
 import type { DictationSettings } from "./dictation";
-import type { Vocabulary } from "./wordList";
 import type { CrewCounts, FmEvent } from "./events";
 import type { FeedLine } from "./feed";
 import type { FileViewAnswer } from "./fileViewer";
@@ -234,6 +233,7 @@ import type {
 } from "./usageConnection";
 import type { MicAccess, RecognizerPlace, VoiceDownloadProgress, VoiceStatus } from "./voice";
 import type { SearchService, WebSearchAdded, WebSearchRow, WebSearchView } from "./webSearch";
+import type { Vocabulary } from "./wordList";
 
 /** The one frozen API surface the preload exposes as `window.infinitary`. */
 export type FirstmateApi = {

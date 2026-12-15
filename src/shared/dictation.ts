@@ -16,7 +16,10 @@ export type DictationSettings = z.infer<typeof dictationSettingsSchema>;
 export const DEFAULT_DICTATION: DictationSettings = { enabled: true, key: "AltRight" };
 
 /** What the recognizer is told of the person's words. */
-export function dictationVocabulary({ words = [], replace = false }: DictationSettings): Vocabulary {
+export function dictationVocabulary({
+  words = [],
+  replace = false,
+}: DictationSettings): Vocabulary {
   return { words, replace };
 }
 

@@ -399,12 +399,14 @@ Both are saved with the dictation settings, stand only on the first mate's compu
 The first mate's `dictation` action changes neither and keeps both.
 The list holds at most 100 words and 500 characters; a longer one stays in the field, which says how many words are used (`src/shared/wordList.ts`).
 
-- **Prior text.** Whisper reads the list as what was said before the recording (`<|startofprev|>`), which leads it to those spellings.
-  transformers.js has no prompt option, so `ledBy` (`src/shared/voiceRecognizer.ts`) puts it ahead of each 30-second window's prompt and cuts it from what comes back.
+- **Prior text.**
+  Whisper reads the list as what was said before the recording (`<|startofprev|>`), which leads it to those spellings. transformers.js has no prompt option, so `ledBy` (`src/shared/voiceRecognizer.ts`) puts it ahead of each 30-second window's prompt and cuts it from what comes back.
   Whisper takes at most 223 tokens of it and keeps the end.
-- **Speech only.** A window gets the list when its language step puts at least `SPEECH_CERTAINTY` of its probability on the language tokens: over silence or noise the list makes Whisper write lines nobody said.
+- **Speech only.**
+  A window gets the list when its language step puts at least `SPEECH_CERTAINTY` of its probability on the language tokens: over silence or noise the list makes Whisper write lines nobody said.
   A very short word or a very noisy recording can fall below, and then decodes as with no list.
-- **Respelling.** With the switch on, `respell` writes a run of up to three words whose letters are nearly a listed word's the listed way.
+- **Respelling.**
+  With the switch on, `respell` writes a run of up to three words whose letters are nearly a listed word's the listed way.
   A run made only of words the model writes as one token, its sign of a common word, stays.
 
 ### Talking for a long time

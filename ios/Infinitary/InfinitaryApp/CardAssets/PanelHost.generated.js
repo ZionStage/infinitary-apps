@@ -144381,6 +144381,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Press ${choices} to hold for dictation. Esc keeps ${key}.`;
   }
+  function settingsGeneralDictationReplace() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة كتابة الكلمات المتقاربة`;
+      case "de":
+        return `Fast richtige Wörter umschreiben`;
+      case "es":
+        return `Reescribir palabras parecidas`;
+      case "fr":
+        return `Réécrire les mots approchants`;
+      case "ja":
+        return `聞き違いに近い語を書き直す`;
+      case "ko":
+        return `비슷하게 들린 단어 고쳐 쓰기`;
+      case "pt-BR":
+        return `Reescrever palavras parecidas`;
+      case "ru":
+        return `Исправлять похожие слова`;
+      case "vi":
+        return `Viết lại các từ gần đúng`;
+      case "zh-Hans":
+        return `改写相近的词`;
+      case "zh-Hant":
+        return `改寫相近的詞`;
+      case "en-XA":
+        return `[Ŕéŵŕîţé ñéáŕ ɱîššéš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Rewrite near misses‬`;
+    }
+    return `Rewrite near misses`;
+  }
+  function settingsGeneralDictationReplaceDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بعد التحويل إلى نص، تُكتب الكلمات القريبة نطقًا من كلماتك بطريقتك. وقد يغيّر هذا أيضًا كلمة لم تقصدها.`;
+      case "de":
+        return `Nach dem Transkribieren werden Wörter, die ähnlich wie deine klingen, in deiner Schreibweise geschrieben. Dabei kann sich auch ein Wort ändern, das du nicht gemeint hast.`;
+      case "es":
+        return `Tras transcribir, las palabras que suenan parecidas a las tuyas se escriben a tu manera. También puede cambiar una palabra que no querías cambiar.`;
+      case "fr":
+        return `Après la transcription, les mots qui ressemblent aux vôtres sont écrits à votre façon. Cela peut aussi changer un mot que vous ne visiez pas.`;
+      case "ja":
+        return `文字起こしのあと、登録した語に近い音の語を、登録どおりの表記にします。意図しない語が変わることもあります。`;
+      case "ko":
+        return `받아쓴 뒤에 내 단어와 비슷하게 들린 단어를 내가 적은 대로 바꿔 써요. 의도하지 않은 단어가 바뀔 수도 있어요.`;
+      case "pt-BR":
+        return `Depois da transcrição, palavras que soam parecidas com as suas são escritas do seu jeito. Isso também pode mudar uma palavra que você não queria mudar.`;
+      case "ru":
+        return `После распознавания слова, похожие по звучанию на ваши, записываются по-вашему. Может измениться и слово, которое вы не имели в виду.`;
+      case "vi":
+        return `Sau khi chuyển thành chữ, những từ nghe gần giống từ của bạn sẽ được viết theo cách của bạn. Một từ bạn không định đổi cũng có thể bị đổi.`;
+      case "zh-Hans":
+        return `转写完成后，读音与你的词相近的词会按你的写法书写。这也可能改掉你本不想改的词。`;
+      case "zh-Hant":
+        return `轉成文字後，讀音與你的詞相近的詞會照你的寫法書寫。這也可能改掉你原本不想改的詞。`;
+      case "en-XA":
+        return `[Öñçé ţŕáñšçŕîƀéð, ŵöŕðš ţĥáţ šöûñð çļöšé ţö ýöûŕš áŕé ŵŕîţţéñ ýöûŕ ŵáý. Îţ çáñ áļšö çĥáñĝé á ŵöŕð ýöû ðîð ñöţ ɱéáñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Once transcribed, words that sound close to yours are written your way. It can also change a word you did not mean.‬`;
+    }
+    return `Once transcribed, words that sound close to yours are written your way. It can also change a word you did not mean.`;
+  }
   function settingsGeneralDictationRight() {
     switch (currentLanguage()) {
       case "ar":
@@ -144411,6 +144473,178 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮right‬`;
     }
     return `right`;
+  }
+  function settingsGeneralDictationWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلماتك`;
+      case "de":
+        return `Deine Wörter`;
+      case "es":
+        return `Tus palabras`;
+      case "fr":
+        return `Vos mots`;
+      case "ja":
+        return `よく使う語`;
+      case "ko":
+        return `내 단어`;
+      case "pt-BR":
+        return `Suas palavras`;
+      case "ru":
+        return `Ваши слова`;
+      case "vi":
+        return `Từ của bạn`;
+      case "zh-Hans":
+        return `你的词`;
+      case "zh-Hant":
+        return `你的詞`;
+      case "en-XA":
+        return `[Ýöûŕ ŵöŕðš ~~~~]`;
+      case "ar-XB":
+        return `‮Your words‬`;
+    }
+    return `Your words`;
+  }
+  function settingsGeneralDictationWordsDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أسماء ومصطلحات يجب أن يكتبها الإملاء بطريقتك، واحدة في كل سطر. القائمة القصيرة تعمل بشكل أفضل.`;
+      case "de":
+        return `Namen und Begriffe, die das Diktat in deiner Schreibweise schreiben soll, eines pro Zeile. Eine kurze Liste wirkt am besten.`;
+      case "es":
+        return `Nombres y términos que el dictado debe escribir a tu manera, uno por línea. Una lista corta funciona mejor.`;
+      case "fr":
+        return `Les noms et termes que la dictée doit écrire à votre façon, un par ligne. Une liste courte donne de meilleurs résultats.`;
+      case "ja":
+        return `音声入力で指定どおりに表記してほしい名前や用語を、1行に1つずつ入力します。短いリストほどうまく働きます。`;
+      case "ko":
+        return `받아쓰기가 내 방식대로 적어야 하는 이름과 용어를 한 줄에 하나씩 적으세요. 목록이 짧을수록 잘 작동해요.`;
+      case "pt-BR":
+        return `Nomes e termos que o ditado deve escrever do seu jeito, um por linha. Uma lista curta funciona melhor.`;
+      case "ru":
+        return `Имена и термины, которые диктовка должна писать по-вашему, по одному в строке. Короткий список работает лучше.`;
+      case "vi":
+        return `Tên và thuật ngữ mà đọc chính tả cần viết theo cách của bạn, mỗi dòng một từ. Danh sách ngắn cho kết quả tốt nhất.`;
+      case "zh-Hans":
+        return `听写时要按你的写法书写的名称和术语，每行一个。列表越短效果越好。`;
+      case "zh-Hant":
+        return `聽寫時要照你的寫法書寫的名稱和術語，每行一個。清單越短效果越好。`;
+      case "en-XA":
+        return `[Ñáɱéš áñð ţéŕɱš ţĥáţ ðîçţáţîöñ šĥöûļð šþéļļ ýöûŕ ŵáý, öñé þéŕ ļîñé. Å šĥöŕţ ļîšţ ŵöŕķš ƀéšţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Names and terms that dictation should spell your way, one per line. A short list works best.‬`;
+    }
+    return `Names and terms that dictation should spell your way, one per line. A short list works best.`;
+  }
+  function settingsGeneralDictationWordsTooLong(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `القائمة طويلة جدًا. عدد الكلمات المستخدمة من أولها: ${count}.`;
+          case "one":
+            return `القائمة طويلة جدًا. عدد الكلمات المستخدمة من أولها: ${count}.`;
+          case "two":
+            return `القائمة طويلة جدًا. عدد الكلمات المستخدمة من أولها: ${count}.`;
+          case "few":
+            return `القائمة طويلة جدًا. عدد الكلمات المستخدمة من أولها: ${count}.`;
+          case "many":
+            return `القائمة طويلة جدًا. عدد الكلمات المستخدمة من أولها: ${count}.`;
+          default:
+            return `القائمة طويلة جدًا. عدد الكلمات المستخدمة من أولها: ${count}.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Die Liste ist zu lang. Nur das erste ${count} Wort wird verwendet.`;
+          default:
+            return `Die Liste ist zu lang. Nur die ersten ${count} Wörter werden verwendet.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `La lista es demasiado larga. Solo se usa la primera ${count} palabra.`;
+          case "many":
+            return `La lista es demasiado larga. Solo se usan las primeras ${count} palabras.`;
+          default:
+            return `La lista es demasiado larga. Solo se usan las primeras ${count} palabras.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `La liste est trop longue. Seul le premier ${count} mot est utilisé.`;
+          case "many":
+            return `La liste est trop longue. Seuls les ${count} premiers mots sont utilisés.`;
+          default:
+            return `La liste est trop longue. Seuls les ${count} premiers mots sont utilisés.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `リストが長すぎます。使われるのは最初の${count}語だけです。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `목록이 너무 길어요. 처음 ${count}개 단어만 써요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `A lista é longa demais. Só a primeira ${count} palavra é usada.`;
+          case "many":
+            return `A lista é longa demais. Só as primeiras ${count} palavras são usadas.`;
+          default:
+            return `A lista é longa demais. Só as primeiras ${count} palavras são usadas.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Список слишком длинный. Используется только первое ${count} слово.`;
+          case "few":
+            return `Список слишком длинный. Используются только первые ${count} слова.`;
+          case "many":
+            return `Список слишком длинный. Используются только первые ${count} слов.`;
+          default:
+            return `Список слишком длинный. Используются только первые ${count} слова.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Danh sách quá dài. Chỉ ${count} từ đầu tiên được dùng.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `列表太长。只会使用前 ${count} 个词。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `清單太長。只會使用前 ${count} 個詞。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ţĥé ļîšţ îš ţöö ļöñĝ. Öñļý ţĥé ƒîŕšţ ${count} ŵöŕð îš ûšéð. ~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Ţĥé ļîšţ îš ţöö ļöñĝ. Öñļý ţĥé ƒîŕšţ ${count} ŵöŕðš áŕé ûšéð. ~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮The list is too long. Only the first ‬${count}‮ word is used.‬`;
+          default:
+            return `‮The list is too long. Only the first ‬${count}‮ words are used.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `The list is too long. Only the first ${count} word is used.`;
+      default:
+        return `The list is too long. Only the first ${count} words are used.`;
+    }
   }
   function settingsGeneralFirstMateModel() {
     switch (currentLanguage()) {
@@ -221672,7 +221906,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralDictationDescription,
     settingsGeneralDictationKey,
     settingsGeneralDictationPicking,
+    settingsGeneralDictationReplace,
+    settingsGeneralDictationReplaceDescription,
     settingsGeneralDictationRight,
+    settingsGeneralDictationWords,
+    settingsGeneralDictationWordsDescription,
+    settingsGeneralDictationWordsTooLong,
     settingsGeneralFirstMateModel,
     settingsGeneralFirstMateModelAccount,
     settingsGeneralHeading,
@@ -227932,7 +228171,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralDictationDescription": ["place"],
     "settingsGeneralDictationKey": [],
     "settingsGeneralDictationPicking": ["choices", "key"],
+    "settingsGeneralDictationReplace": [],
+    "settingsGeneralDictationReplaceDescription": [],
     "settingsGeneralDictationRight": [],
+    "settingsGeneralDictationWords": [],
+    "settingsGeneralDictationWordsDescription": [],
+    "settingsGeneralDictationWordsTooLong": ["count"],
     "settingsGeneralFirstMateModel": [],
     "settingsGeneralFirstMateModelAccount": [],
     "settingsGeneralHeading": [],

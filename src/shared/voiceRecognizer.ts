@@ -249,7 +249,9 @@ async function ledBy<T>(
   model.generate = async (request) => {
     // The first window is the one already heard for its language.
     const heard =
-      windows++ === 0 ? first : await hear(asr, request.inputs, (probe) => generate.call(model, probe));
+      windows++ === 0
+        ? first
+        : await hear(asr, request.inputs, (probe) => generate.call(model, probe));
     if (!heard?.speech) return generate.call(model, request);
     const sequences = await generate.call(model, {
       ...request,
