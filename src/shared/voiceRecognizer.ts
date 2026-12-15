@@ -126,7 +126,6 @@ export type Transcriber = {
       inputs: unknown;
       decoder_input_ids: number[];
       max_new_tokens: number;
-      no_repeat_ngram_size?: number;
       logits_processor: Array<(inputIds: unknown[], scores: NextTokenScores) => NextTokenScores>;
     }) => Promise<Sequences>;
   };
@@ -230,11 +229,30 @@ export const PRIOR_TEXT_MAX_TOKENS = 223;
 /**
  * With a list ahead of it, Whisper can fall into repeating one phrase for a
  * whole window (a 52 s recording with thirty words wrote one line 35 times).
- * No run of this many tokens may occur twice in what a window writes, the
- * list included: long enough that a name of a few tokens and a repeated word
- * pass, short enough that a looping sentence stops within a few tokens.
+ * No run of this many tokens may occur twice in what a window writes: long
+ * enough that a repeated word or a short phrase passes, short enough that a
+ * looping sentence stops within a few tokens. The list and the prompt are
+ * not counted (transformers.js's own `no_repeat_ngram_size` counts them, so
+ * a listed name of this many tokens could never be written).
  */
 export const NO_REPEAT_TOKENS = 6;
+
+/** A logits processor that bans the token which would write a run of `NO_REPEAT_TOKENS` tokens a second time, counting only what comes after `promptLength` ids. */
+export function noRepeatedRuns(promptLength: number) {
+  return (inputIds: unknown[], scores: NextTokenScores): NextTokenScores => {
+    const written = (inputIds[0] as Array<bigint | number>).slice(promptLength).map(Number);
+    const context = NO_REPEAT_TOKENS - 1;
+    const row = scores[0]?.data;
+    if (!row || written.length < NO_REPEAT_TOKENS) return scores;
+    const tail = written.slice(-context);
+    for (let at = 0; at + context < written.length; at++) {
+      if (tail.every((token, i) => written[at + i] === token)) {
+        row[written[at + context] as number] = Number.NEGATIVE_INFINITY;
+      }
+    }
+    return scores;
+  };
+}
 
 /**
  * Runs `decode` with the person's words read as what was said before each
@@ -263,10 +281,11 @@ async function ledBy<T>(
         ? first
         : await hear(asr, request.inputs, (probe) => generate.call(model, probe));
     if (!heard?.speech) return generate.call(model, request);
+    const prompt = [...before, ...request.decoder_input_ids];
     const sequences = await generate.call(model, {
       ...request,
-      no_repeat_ngram_size: NO_REPEAT_TOKENS,
-      decoder_input_ids: [...before, ...request.decoder_input_ids],
+      decoder_input_ids: prompt,
+      logits_processor: [...(request.logits_processor ?? []), noRepeatedRuns(prompt.length)],
     });
     // The library returns the whole prompt ahead of what it heard.
     return sequences.slice(null, [before.length, sequences.dims[1] as number]);

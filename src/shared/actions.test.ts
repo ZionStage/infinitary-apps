@@ -719,3 +719,14 @@ it("offers a counted download to a Mac a command added that takes it, and the se
     remoteLoginWords.updateConnectionDownloadOffer(),
   );
 });
+
+describe("the dictation line's feed text", () => {
+  it("names the word list and the rewrite switch when only they change", () => {
+    expect(ACTIONS.dictation.done({ words: ["Ballnconnect", "Infinitary"], replace: true })).toBe(
+      "dictation, 2 words, rewrite on",
+    );
+    expect(ACTIONS.dictation.done({ enabled: true, key: "AltRight" })).toBe(
+      "dictation on, AltRight",
+    );
+  });
+});

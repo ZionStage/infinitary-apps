@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createRecognizerHandler,
   type NextTokenScores,
-  NO_REPEAT_TOKENS,
   RECOGNIZER_IDLE_MS,
   RecognizerClient,
   type RecognizerRequest,
@@ -299,7 +298,11 @@ const SILENT = 0.943;
  * and the tokens the pipeline got back. The model writes one token, 7.
  */
 function windowedWhisper(certainty: number[], text = "") {
-  const decoded: Array<{ prompt: number[]; returned: number[]; repeats?: number }> = [];
+  const decoded: Array<{
+    prompt: number[];
+    returned: number[];
+    processors: Array<(ids: unknown[], scores: NextTokenScores) => NextTokenScores>;
+  }> = [];
   const transcribe = async (_audio: Float32Array, options: WhisperTranscribeOptions) => {
     for (let window = 0; window < certainty.length; window++) {
       const prompt = options.decoder_input_ids ?? [];
@@ -315,9 +318,14 @@ function windowedWhisper(certainty: number[], text = "") {
     return { text };
   };
   const asr: Transcriber = Object.assign(transcribe, {
-    // Only grace and Balne are one token here; every other word, said and Connect included, is two.
+    // Only grace and Balne are one token here, Longname is six, and every other word, said and Connect included, is two.
     tokenizer: {
-      encode: (input: string) => (/grace|Balne/.test(input.trim()) ? [1] : [1, 2]),
+      encode: (input: string) =>
+        /Longname/.test(input)
+          ? [31, 32, 33, 34, 35, 36]
+          : /grace|Balne/.test(input.trim())
+            ? [1]
+            : [1, 2],
     },
     processor: async () => ({ input_features: 0 }),
     model: {
@@ -333,7 +341,7 @@ function windowedWhisper(certainty: number[], text = "") {
           for (const process of request.logits_processor) scores = process([prompt], scores);
           return sequences([...prompt, PINNED_TOKENS.lang_to_id["<|en|>"]]);
         }
-        decoded.push({ prompt, returned: [], repeats: request.no_repeat_ngram_size });
+        decoded.push({ prompt, returned: [], processors: request.logits_processor });
         return sequences([...prompt, 7]);
       },
     },
@@ -364,11 +372,23 @@ describe("the person's own words", () => {
     for (const window of whisper.decoded) expect(window.returned).toEqual([...language, 7]);
   });
 
-  // The captain chose a repeat-blocking decode option after a 52 s recording with thirty words wrote one line 35 times.
-  it("stop a window repeating itself only where they lead it", async () => {
+  it("stop a window repeating what it wrote, never the list or the prompt", async () => {
     const whisper = windowedWhisper([SPOKEN, SILENT]);
-    await run(whisper.asr, ["Ballnconnect"]);
-    expect(whisper.decoded.map((window) => window.repeats)).toEqual([NO_REPEAT_TOKENS, undefined]);
+    await run(whisper.asr, ["Longname"]);
+    const [led, plain] = whisper.decoded;
+    expect(plain?.processors).toEqual([]);
+    const ban = led?.processors[0];
+    if (!ban || !led) throw new Error("the window led by the list has no repeat ban");
+    // The six-token entry is in the prompt only: writing it once is allowed.
+    const next = (written: number[]) => {
+      const scores: NextTokenScores = [{ data: new Float32Array(PINNED_VOCABULARY) }];
+      ban([[...led.prompt, ...written]], scores);
+      return scores[0]?.data[36];
+    };
+    expect(next([31, 32, 33, 34, 35])).toBe(0);
+    // Writing a six-token run a second time is banned at its sixth token.
+    const written = [31, 32, 33, 34, 35, 36, 40, 31, 32, 33, 34, 35];
+    expect(next(written)).toBe(Number.NEGATIVE_INFINITY);
   });
 
   it("leave a recording with no speech decoded as it is without them", async () => {

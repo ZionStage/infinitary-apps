@@ -1157,7 +1157,13 @@ const actionLines = {
       words: (c as DictationSettings).words ?? [],
       replace: (c as DictationSettings).replace ?? false,
     }),
-    done: (v) => `dictation ${v.enabled ? "on" : "off"}, ${v.key}`,
+    done: (v) =>
+      [
+        v.enabled === undefined ? "dictation" : `dictation ${v.enabled ? "on" : "off"}`,
+        ...(v.key === undefined ? [] : [String(v.key)]),
+        ...(v.words === undefined ? [] : [`${(v.words as string[]).length} words`]),
+        ...(v.replace === undefined ? [] : [`rewrite ${v.replace ? "on" : "off"}`]),
+      ].join(", "),
   },
   "firstmate-model": {
     area: "intelligence",

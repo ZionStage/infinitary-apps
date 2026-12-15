@@ -403,8 +403,9 @@ The list holds at most 100 words and 500 characters; a longer one stays in the f
   Whisper reads the list as what was said before the recording (`<|startofprev|>`), which leads it to those spellings. transformers.js has no prompt option, so `ledBy` (`src/shared/voiceRecognizer.ts`) puts it ahead of each 30-second window's prompt and cuts it from what comes back.
   Whisper takes at most 223 tokens of it and keeps the end.
 - **No repeats.**
-  A window led by the list decodes with `no_repeat_ngram_size` set to `NO_REPEAT_TOKENS`, so no run of that many tokens occurs twice in what it writes: with thirty words, a long recording could otherwise repeat one phrase for a whole window.
-  The same rule keeps a phrase the person really says twice in one window from being written twice, a run of six tokens or more.
+  A window led by the list decodes with `noRepeatedRuns` (`src/shared/voiceRecognizer.ts`) among its logits processors: no run of `NO_REPEAT_TOKENS` tokens occurs twice in what the window writes, so with thirty words a long recording cannot repeat one phrase for a whole window.
+  The list and the prompt are not counted, so a listed name of any length is written whole; transformers.js's own `no_repeat_ngram_size` counts them.
+  A phrase of six tokens or more the person really says twice in one window is written once.
 - **Speech only.**
   A window gets the list when its language step puts at least `SPEECH_CERTAINTY` of its probability on the language tokens: over silence or noise the list makes Whisper write lines nobody said.
   A very short word or a very noisy recording can fall below, and then decodes as with no list.
