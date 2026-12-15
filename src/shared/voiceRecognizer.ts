@@ -126,6 +126,7 @@ export type Transcriber = {
       inputs: unknown;
       decoder_input_ids: number[];
       max_new_tokens: number;
+      no_repeat_ngram_size?: number;
       logits_processor: Array<(inputIds: unknown[], scores: NextTokenScores) => NextTokenScores>;
     }) => Promise<Sequences>;
   };
@@ -227,6 +228,15 @@ function shareOf(scores: Float32Array, tokens: Set<number>): number {
 export const PRIOR_TEXT_MAX_TOKENS = 223;
 
 /**
+ * With a list ahead of it, Whisper can fall into repeating one phrase for a
+ * whole window (a 52 s recording with thirty words wrote one line 35 times).
+ * No run of this many tokens may occur twice in what a window writes, the
+ * list included: long enough that a name of a few tokens and a repeated word
+ * pass, short enough that a looping sentence stops within a few tokens.
+ */
+export const NO_REPEAT_TOKENS = 6;
+
+/**
  * Runs `decode` with the person's words read as what was said before each
  * window, which leads Whisper to their spellings. Only a window it hears
  * speech in gets them: over silence or noise they make it write lines nobody
@@ -255,6 +265,7 @@ async function ledBy<T>(
     if (!heard?.speech) return generate.call(model, request);
     const sequences = await generate.call(model, {
       ...request,
+      no_repeat_ngram_size: NO_REPEAT_TOKENS,
       decoder_input_ids: [...before, ...request.decoder_input_ids],
     });
     // The library returns the whole prompt ahead of what it heard.

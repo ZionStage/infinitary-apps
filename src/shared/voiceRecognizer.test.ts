@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createRecognizerHandler,
   type NextTokenScores,
+  NO_REPEAT_TOKENS,
   RECOGNIZER_IDLE_MS,
   RecognizerClient,
   type RecognizerRequest,
@@ -298,8 +299,7 @@ const SILENT = 0.943;
  * and the tokens the pipeline got back. The model writes one token, 7.
  */
 function windowedWhisper(certainty: number[], text = "") {
-  const decoded: Array<{ prompt: number[]; returned: number[] }> = [];
-  const heard = 0;
+  const decoded: Array<{ prompt: number[]; returned: number[]; repeats?: number }> = [];
   const transcribe = async (_audio: Float32Array, options: WhisperTranscribeOptions) => {
     for (let window = 0; window < certainty.length; window++) {
       const prompt = options.decoder_input_ids ?? [];
@@ -315,7 +315,7 @@ function windowedWhisper(certainty: number[], text = "") {
     return { text };
   };
   const asr: Transcriber = Object.assign(transcribe, {
-    // Every word here is in the model's vocabulary whole, save the person's own.
+    // Only grace and Balne are one token here; every other word, said and Connect included, is two.
     tokenizer: {
       encode: (input: string) => (/grace|Balne/.test(input.trim()) ? [1] : [1, 2]),
     },
@@ -333,7 +333,7 @@ function windowedWhisper(certainty: number[], text = "") {
           for (const process of request.logits_processor) scores = process([prompt], scores);
           return sequences([...prompt, PINNED_TOKENS.lang_to_id["<|en|>"]]);
         }
-        decoded.push({ prompt, returned: [] });
+        decoded.push({ prompt, returned: [], repeats: request.no_repeat_ngram_size });
         return sequences([...prompt, 7]);
       },
     },
@@ -362,6 +362,13 @@ describe("the person's own words", () => {
     const led = [START_OF_PREVIOUS, 1, 2, ...language];
     expect(whisper.decoded.map((window) => window.prompt)).toEqual([led, language, led]);
     for (const window of whisper.decoded) expect(window.returned).toEqual([...language, 7]);
+  });
+
+  // The captain chose a repeat-blocking decode option after a 52 s recording with thirty words wrote one line 35 times.
+  it("stop a window repeating itself only where they lead it", async () => {
+    const whisper = windowedWhisper([SPOKEN, SILENT]);
+    await run(whisper.asr, ["Ballnconnect"]);
+    expect(whisper.decoded.map((window) => window.repeats)).toEqual([NO_REPEAT_TOKENS, undefined]);
   });
 
   it("leave a recording with no speech decoded as it is without them", async () => {

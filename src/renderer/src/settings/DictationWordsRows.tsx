@@ -3,7 +3,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { parseWordList, type Vocabulary, wordListTooLong } from "@shared/wordList";
 import { useEffect, useRef, useState } from "react";
 import { useShellStore } from "../app/store";
-import { Switch } from "../design";
+import { Switch, TextArea } from "../design";
 import { SettingRow } from "./settingRows";
 import { useSettingSave } from "./useSettingSave";
 
@@ -53,7 +53,7 @@ export function DictationWordsRows() {
           )
         }
         below={
-          <textarea
+          <TextArea
             aria-label={m.settingsGeneralDictationWords()}
             value={typed ?? saved}
             disabled={!dictation}
@@ -61,18 +61,7 @@ export function DictationWordsRows() {
             onBlur={keep}
             rows={4}
             spellCheck={false}
-            style={{
-              width: "100%",
-              marginTop: "var(--space-3)",
-              fontFamily: "var(--font-ui)",
-              fontSize: "var(--text-base)",
-              color: "var(--fg-1)",
-              background: "var(--surface-input)",
-              border: "1px solid var(--line-1)",
-              borderRadius: "var(--radius-m)",
-              padding: "9px 14px",
-              resize: "vertical",
-            }}
+            style={{ width: "100%", marginTop: "var(--space-3)" }}
           />
         }
         control={null}

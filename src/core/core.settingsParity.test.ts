@@ -419,6 +419,21 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     await core.dispatch("inf:settings:dictation:set", [before]);
   });
 
+  it("sets the dictation word list and the near-miss switch in the captain's words", async () => {
+    const before = await core.dispatch("inf:settings:dictation:get", []);
+    await asked(
+      "dictation",
+      { words: ["Ballnconnect", "Infinitary"], replace: true },
+      "Spell my words, and rewrite close ones.",
+    );
+    expect(await core.dispatch("inf:settings:dictation:get", [])).toEqual({
+      ...before,
+      words: ["Ballnconnect", "Infinitary"],
+      replace: true,
+    });
+    await core.dispatch("inf:settings:dictation:set", [before]);
+  });
+
   it("picks a panel to its slot's edge, then puts every panel back where it asks to be", async () => {
     const [first] = knownPanels(core.services.personal.snapshot());
     if (!first) throw new Error("The core knows no panel");

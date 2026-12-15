@@ -86,6 +86,7 @@ import { tagLines } from "./tagActions";
 import type { ProjectView } from "./tasks";
 import { themeLines } from "./themeActions";
 import { withOptional } from "./withOptional";
+import { wordListSchema } from "./wordList";
 import { signInsUnansweredInEnglish, workSetupWordsInEnglish } from "./workSetupWords";
 
 export type { ActionLine, ActionTier, HandoverOffer };
@@ -1121,28 +1122,40 @@ const actionLines = {
     done: (v) => `panels ${v.enabled ? "on" : "off"}`,
   },
   dictation: {
-    fields: ["enabled", "key"],
+    fields: ["enabled", "key", "words", "replace"],
     area: "general",
     tier: "own-words",
     change: "inf:settings:dictation:set",
     current: "inf:settings:dictation:get",
     value: z
-      .strictObject({ enabled: z.boolean().optional(), key: dictationKeySchema.optional() })
-      .refine((v) => v.enabled !== undefined || v.key !== undefined, {
-        message: "dictation needs enabled or key",
-      }),
-    line: "Turn hold-to-talk dictation on or off, or choose its key (AltRight, MetaRight or ControlRight: the right-hand Option, Command or Control on a Mac), on the captain's typed words.",
+      .strictObject({
+        enabled: z.boolean().optional(),
+        key: dictationKeySchema.optional(),
+        words: wordListSchema.optional(),
+        replace: z.boolean().optional(),
+      })
+      .refine(
+        (v) =>
+          v.enabled !== undefined ||
+          v.key !== undefined ||
+          v.words !== undefined ||
+          v.replace !== undefined,
+        { message: "dictation needs enabled, key, words or replace" },
+      ),
+    line: "Turn hold-to-talk dictation on or off, choose its key (AltRight, MetaRight or ControlRight: the right-hand Option, Command or Control on a Mac), set the list of words and names dictation should spell the captain's way (words, at most 100 and 500 characters), or turn rewriting of close-sounding words to that list on or off (replace), on the captain's typed words.",
     toRequest: (v, c) => [
       {
         enabled: (v.enabled as boolean | undefined) ?? (c as DictationSettings).enabled,
         key: (v.key as DictationKey | undefined) ?? (c as DictationSettings).key,
-        words: (c as DictationSettings).words,
-        replace: (c as DictationSettings).replace,
+        words: (v.words as string[] | undefined) ?? (c as DictationSettings).words,
+        replace: (v.replace as boolean | undefined) ?? (c as DictationSettings).replace,
       },
     ],
     readValue: (c) => ({
       enabled: (c as DictationSettings).enabled,
       key: (c as DictationSettings).key,
+      words: (c as DictationSettings).words ?? [],
+      replace: (c as DictationSettings).replace ?? false,
     }),
     done: (v) => `dictation ${v.enabled ? "on" : "off"}, ${v.key}`,
   },

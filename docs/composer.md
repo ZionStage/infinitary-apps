@@ -396,12 +396,15 @@ Development and e2e runs stand in for macOS's answer with `INFINITARY_MIC_ACCESS
 
 Two rows under Dictation hold the person's own names and terms (`DictationWordsRows`, `src/renderer/src/settings/DictationWordsRows.tsx`): **Your words**, one word or name a line, and **Rewrite near misses**, off by default.
 Both are saved with the dictation settings, stand only on the first mate's computer as Dictation does, and reach the recognizer with each recording.
-The first mate's `dictation` action changes neither and keeps both.
+The first mate's `dictation` action sets either, on the person's typed words, and keeps the other.
 The list holds at most 100 words and 500 characters; a longer one stays in the field, which says how many words are used (`src/shared/wordList.ts`).
 
 - **Prior text.**
   Whisper reads the list as what was said before the recording (`<|startofprev|>`), which leads it to those spellings. transformers.js has no prompt option, so `ledBy` (`src/shared/voiceRecognizer.ts`) puts it ahead of each 30-second window's prompt and cuts it from what comes back.
   Whisper takes at most 223 tokens of it and keeps the end.
+- **No repeats.**
+  A window led by the list decodes with `no_repeat_ngram_size` set to `NO_REPEAT_TOKENS`, so no run of that many tokens occurs twice in what it writes: with thirty words, a long recording could otherwise repeat one phrase for a whole window.
+  The same rule keeps a phrase the person really says twice in one window from being written twice, a run of six tokens or more.
 - **Speech only.**
   A window gets the list when its language step puts at least `SPEECH_CERTAINTY` of its probability on the language tokens: over silence or noise the list makes Whisper write lines nobody said.
   A very short word or a very noisy recording can fall below, and then decodes as with no list.
