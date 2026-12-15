@@ -721,9 +721,9 @@ it("offers a counted download to a Mac a command added that takes it, and the se
 });
 
 describe("the dictation line's feed text", () => {
-  it("names the word list and the rewrite switch when only they change", () => {
+  it("names the word list and the rewrite switch, in the catalog's labels, when only they change", () => {
     expect(ACTIONS.dictation.done({ words: ["Ballnconnect", "Infinitary"], replace: true })).toBe(
-      "dictation, 2 words, rewrite on",
+      "dictation, Your words: 2, Rewrite near misses: on",
     );
     expect(ACTIONS.dictation.done({ enabled: true, key: "AltRight" })).toBe(
       "dictation on, AltRight",
